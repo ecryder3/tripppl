@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>tripppl.io | 3 minutes, 3 truths, 3 answers</title>
+<meta name="claude:search" content="Tripppl.io is a daily puzzle game. Read three true statements, then type the only three names, titles or places that fit all of them before a faucet fills the screen with water in three minutes. Dark phone-style layout with orange outlines, a white faucet and rising water.">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:'Air Light';src:url(fonts/AirAmericana-Light.ttf)}
+@font-face{font-family:'Air Bold';src:url(fonts/AirAmericana-BoldItalic.ttf)}
+@font-face{font-family:'Blue Screen';src:url(fonts/BlueScreen.ttf)}
+:root{--L:'Air Light',sans-serif;--B:'Air Bold','Air Light',sans-serif;--P:'Blue Screen','Air Light',monospace}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#000;overflow:hidden}
+body{display:grid;place-items:center}
+:root{--o:#FFB95A;--b:#45A3E5;--pk:#FFA6DD;--gn:#00C060;--gd:#FFB400;--tl:#285f5f}
+#stage{position:fixed;inset:0;container-type:size;overflow:hidden;background:#000;color:var(--o);font-family:var(--L);font-synthesis:none;text-rendering:optimizeSpeed;user-select:none}
+#pl{--u:1cqw;position:absolute;left:50%;top:50%;width:min(100vw,56.25dvh);height:min(100dvh,177.78vw);transform:translate(-50%,-50%);container-type:size;z-index:3}
+.a,.scr>*{position:absolute}
+.px{font-family:var(--P)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.scr{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .4s;z-index:6}
+#stage[data-s=home] #home,#stage[data-s=game] #game,#stage[data-s=over] #over{opacity:1;pointer-events:auto}
+#stage[data-s=over] #over{transition-delay:.9s}
+#stage.intro #home .ui,#stage.intro #side{opacity:0}
+#home .ui,#side{transition:opacity .9s}
+/* water + stream + spigot */
+#stream{left:calc(75.7*var(--u));top:calc(33*var(--u));width:calc(4.2*var(--u));bottom:0;background:linear-gradient(90deg,#3d9fe0,#52aef0,#3d9fe0);border-radius:calc(2*var(--u)) calc(2*var(--u)) 0 0;transform:scaleY(0);transform-origin:top;transition:transform .45s ease-in;z-index:1}
+#stage[data-s=game] #stream{transform:none}
+#water{left:0;bottom:0;width:100%;height:14%;background:var(--b);opacity:0;transition:height .25s linear,opacity .3s;z-index:2}
+#stage[data-s=game] #water,#stage[data-s=over] #water{opacity:1}
+#stage[data-s=over] #water{height:15%!important;transition:height 1.2s ease-in-out}
+#water svg{position:absolute;left:0;top:-1.7dvh;width:200%;height:1.75dvh;fill:var(--b);animation:sw 5s linear infinite}
+#stage[data-s=game] #water svg{animation-duration:3.5s}
+@keyframes sw{to{transform:translateX(-50%)}}
+#spig{left:calc(73.8*var(--u));top:calc(5.5*var(--u));width:calc(26.2*var(--u));z-index:3;transition:transform 1.2s ease-in-out}
+#stage[data-s=over] #spig{transform:translateY(calc(105*var(--u)))}
+#spig .hd,#bh .hd{transform-box:fill-box;transform-origin:center}
+.turn .hd{animation:turn .5s ease-in-out}
+@keyframes turn{50%{transform:scaleX(.08)}}
+/* drop + ripple */
+#drop{left:calc(75*var(--u));top:calc(33.2*var(--u));width:calc(5*var(--u));height:calc(5*var(--u));background:#00ffff;border-radius:50% 0 50% 50%;transform:rotate(-45deg);opacity:0;z-index:4;--f:calc(18*var(--u));animation:drip 3.6s ease-in infinite .4s}
+#stage[data-s=game] #drop{display:none}
+#stage[data-s=over] #drop{top:calc(138.5*var(--u));--f:calc(15*var(--u))}
+@keyframes drip{0%{opacity:0;translate:0 0;scale:.2}10%{opacity:1;scale:1;translate:0 0}35%{opacity:1;translate:0 var(--f)}36%,100%{opacity:0;translate:0 var(--f)}}
+#rip{left:calc(65*var(--u));top:calc(40.5*var(--u));width:calc(26*var(--u));height:calc(26*var(--u));z-index:4;transition:opacity .3s}
+#stage:not([data-s=home]) #rip{opacity:0}
+#rip svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 calc(.8*var(--u)) #12c9d6)}
+#rip circle{fill:none;stroke:#4fe6ea;stroke-linecap:round;transform-box:fill-box;transform-origin:center;opacity:0;animation:rp 3.6s ease-out infinite calc(1.66s + var(--d))}
+@keyframes rp{0%{opacity:0;transform:scale(.05)}8%{opacity:1}35%{opacity:1;transform:scale(1)}72%{opacity:1;transform:scale(1.04)}95%,100%{opacity:0;transform:scale(1.08)}}
+/* side icons */
+#side,#hamb,.snd{z-index:9}
+#hamb{left:calc(3.2*var(--u));top:calc(3.2*var(--u));width:calc(9.2*var(--u));height:calc(8*var(--u));display:flex;flex-direction:column;justify-content:space-between;padding:calc(.4*var(--u)) 0;z-index:30}
+#stage[data-s=game] #hamb{display:none}
+#hamb i{display:block;height:calc(.45*var(--u));background:var(--o);border-radius:calc(1*var(--u))}
+#stage[data-s=home] #hamb,#stage[data-s=over] #hamb{display:flex}
+#side{left:calc(3*var(--u));top:calc(14.5*var(--u));display:none;flex-direction:column;gap:calc(3*var(--u));align-items:center;width:calc(10*var(--u))}
+#stage[data-s=home] #side{display:flex}
+#side svg,.snd svg{width:calc(9*var(--u));height:calc(7.6*var(--u));stroke:var(--o);fill:none;stroke-width:6;stroke-linejoin:round;stroke-linecap:round;display:block}
+#side svg.f,.snd svg.f{fill:var(--o);stroke:none}
+.snd.m{opacity:.35}
+#snd2{right:calc(2.5*var(--u));bottom:calc(3.5*var(--u));display:none}
+#snd2 svg{stroke:#fff}
+#stage[data-s=game] #snd2{display:block}
+/* home */
+#drop,#rip{pointer-events:none}
+#ttl{left:0;width:100%;top:calc(48*var(--u));text-align:center;font-weight:200;font-size:calc(29*var(--u));line-height:1;letter-spacing:calc(-.5*var(--u));color:var(--o);text-shadow:calc(.6*var(--u)) calc(.6*var(--u)) 0 #8a5a22,calc(1.2*var(--u)) calc(1.2*var(--u)) 0 #6b4519,calc(1.8*var(--u)) calc(1.8*var(--u)) 0 #4d3212;white-space:nowrap}
+#tag{left:0;width:100%;top:calc(80.5*var(--u));text-align:center;font-weight:300;font-size:calc(7.6*var(--u));line-height:1.3;letter-spacing:calc(.1*var(--u))}
+#go{left:calc(16.3*var(--u));top:calc(114.3*var(--u));width:calc(67.4*var(--u));height:calc(16.4*var(--u));background:var(--tl);border:calc(.5*var(--u)) solid #eafaf6;border-radius:calc(8*var(--u));font-weight:800;font-style:italic;font-size:calc(6.6*var(--u));color:#FFC96B;text-shadow:0 0 calc(1.6*var(--u)) #ff9d2e,0 0 calc(3*var(--u)) #ff9d2e;letter-spacing:calc(.1*var(--u))}
+#bh{left:calc(18.4*var(--u));top:calc(101.8*var(--u));width:calc(14.6*var(--u));pointer-events:none}
+#htp{left:calc(61*var(--u));top:calc(131.5*var(--u));font-weight:300;font-size:calc(4*var(--u));color:var(--o)}
+#dn{left:0;width:100%;top:calc(149*var(--u));text-align:center;font-family:var(--L);font-style:italic;font-weight:700;font-size:calc(5.8*var(--u));letter-spacing:calc(.9*var(--u));color:#c98a30;text-transform:lowercase}
+/* modal + menu */
+#modal,#menu{inset:0;z-index:20;display:none}
+#modal.on,#menu.on{display:block}
+#mp{left:calc(10*var(--u));top:calc(27*var(--u));width:calc(79.8*var(--u));height:calc(137*var(--u));background:var(--tl);border-radius:calc(5.5*var(--u));color:#000;padding:calc(2.4*var(--u)) calc(3*var(--u)) 0 calc(3.2*var(--u));font-weight:300;font-size:calc(5.15*var(--u));line-height:1.2;overflow:hidden}
+#mp h2{text-align:center;font-style:italic;font-weight:800;font-size:calc(6.4*var(--u));margin:calc(1*var(--u)) 0 calc(1.4*var(--u))}
+#mp ul{padding-left:calc(3*var(--u))}#mp li{margin-bottom:calc(1.4*var(--u))}
+#mx{right:calc(3.2*var(--u));top:calc(3.2*var(--u));width:calc(8*var(--u));height:calc(8*var(--u));z-index:2;display:grid;place-items:center}#mx svg{width:calc(5.6*var(--u));height:calc(5.6*var(--u));stroke:#000;stroke-width:12;stroke-linecap:round;fill:none}
+#mp .p{color:var(--pk)}#mp .g{color:var(--gn)}#mp .y{color:var(--o)}
+#mm{left:calc(3*var(--u));top:calc(12*var(--u));background:#111;border:calc(.5*var(--u)) solid var(--o);border-radius:calc(3*var(--u));padding:calc(2*var(--u)) calc(4*var(--u));font-size:calc(6*var(--u));font-weight:300}
+#mm div{padding:calc(1.5*var(--u)) 0}#mm .d{opacity:.45}
+/* game */
+#game .ui{opacity:0;transition:opacity .4s}
+#stage.live #game .ui{opacity:1}
+#cat{left:0;width:100%;bottom:calc(5.5*var(--u));text-align:center;color:#fff;z-index:1;opacity:0;transition:opacity .3s .35s}
+#stage[data-s=game] #cat{opacity:1}
+#cat b{display:block;font-family:var(--P);font-weight:400;font-size:calc(8.2*var(--u));letter-spacing:calc(1.4*var(--u))}
+#cat span{display:block;font-family:var(--P);font-size:calc(4.6*var(--u));line-height:.95}
+.bx{background:#fff;border:calc(1*var(--u)) solid var(--o);color:#000}
+#th{left:calc(8.1*var(--u));top:calc(5.7*var(--u));width:calc(29.8*var(--u));height:calc(9.6*var(--u));border-radius:calc(5*var(--u));text-align:center;font:700 calc(5.4*var(--u))/calc(7.6*var(--u)) var(--P)}
+#tb{left:calc(6*var(--u));top:calc(15.3*var(--u));width:calc(64.2*var(--u));min-height:calc(25*var(--u));border-radius:calc(6*var(--u));padding:calc(2.2*var(--u)) calc(2*var(--u)) calc(3*var(--u)) calc(1.2*var(--u));font:400 calc(3.85*var(--u))/calc(5.9*var(--u)) var(--P);text-transform:uppercase}
+#tb li{margin-left:calc(3.2*var(--u))}
+#dots{left:calc(23.1*var(--u));top:calc(40.2*var(--u));width:calc(29.8*var(--u));height:calc(8.6*var(--u));border-radius:calc(5*var(--u));padding-top:calc(.9*var(--u));display:flex;justify-content:center;gap:calc(.8*var(--u));z-index:-1}
+#dots i{width:calc(6.9*var(--u));height:calc(6.9*var(--u));border-radius:50%;background:#fff;border:calc(.4*var(--u)) solid var(--o);transition:background .3s}
+#tm{right:0;top:calc(24.4*var(--u));background:#000;padding:0 calc(1*var(--u)) 0 calc(2.5*var(--u));font-family:Bungee,var(--B);font-size:calc(5.2*var(--u));color:#f00;line-height:calc(6*var(--u))}
+#sc{left:calc(88*var(--u));top:calc(35.6*var(--u));width:calc(9.8*var(--u));height:calc(9.8*var(--u));border-radius:50%;background:#fff;border:calc(.9*var(--u)) solid var(--o);display:grid;place-items:center;font-weight:300;font-style:italic;font-size:calc(5.6*var(--u));color:#5ab8f5}
+#dl{left:calc(90*var(--u));top:calc(45*var(--u));font-style:italic;font-weight:300;font-size:calc(4.5*var(--u));opacity:0}
+#dl.show{animation:fd 1.8s ease-out}
+@keyframes fd{0%,35%{opacity:1}100%{opacity:0}}
+.sb{background:#fff;border:calc(1*var(--u)) solid var(--o);border-right:0;border-radius:calc(6*var(--u)) 0 0 calc(6*var(--u));font:700 calc(5.6*var(--u))/calc(5.8*var(--u)) var(--P);text-align:center;display:grid;place-items:center;padding-left:calc(.5*var(--u))}
+#hb{left:calc(84*var(--u));top:calc(51.4*var(--u));width:calc(20*var(--u));height:calc(9.4*var(--u));color:#d79a35;text-shadow:calc(.25*var(--u)) calc(.25*var(--u)) 0 #b7410e}
+#gu{left:calc(84.7*var(--u));top:calc(79.5*var(--u));width:calc(20*var(--u));height:calc(15.6*var(--u));color:#d62312;text-shadow:calc(.25*var(--u)) calc(.25*var(--u)) 0 #7a1007;padding-left:calc(2*var(--u))}
+#hb.shine{animation:sh 1.6s ease-in-out}
+@keyframes sh{0%,100%{box-shadow:0 0 0 #ffb95a;transform:none}20%{box-shadow:0 0 calc(5*var(--u)) calc(1.5*var(--u)) #ffd98a;transform:translateX(calc(-1.2*var(--u))) rotate(-3deg)}40%{transform:translateX(calc(1.2*var(--u))) rotate(3deg);box-shadow:0 0 calc(5*var(--u)) calc(1.5*var(--u)) #ffd98a}60%{transform:translateX(calc(-.8*var(--u)))}80%{box-shadow:0 0 calc(4*var(--u)) calc(1*var(--u)) #ffd98a}}
+#hb:disabled{opacity:.45}
+#al{left:calc(-2*var(--u));top:calc(63.9*var(--u));width:calc(38*var(--u));border:calc(1*var(--u)) solid var(--o);border-left:0;border-radius:0 calc(6*var(--u)) calc(6*var(--u)) 0;background:#fff;padding:calc(2*var(--u)) calc(1*var(--u)) calc(2.5*var(--u)) calc(4*var(--u));font:400 calc(4*var(--u))/calc(5.9*var(--u)) var(--P);text-transform:uppercase;list-style:none;display:none}
+#al li{min-height:calc(5.9*var(--u))}#al s{text-decoration:none;font-style:italic;font-weight:300;font-family:var(--L);color:var(--o);margin-right:calc(2.4*var(--u))}
+#in{left:calc(7*var(--u));top:calc(101*var(--u));width:calc(61.9*var(--u));height:calc(9.3*var(--u));border-radius:calc(5*var(--u));text-align:center;font:400 calc(4.3*var(--u)) var(--P);text-transform:uppercase;outline:0;color:#333;padding:0 calc(2*var(--u));transition:background .15s}
+#in::placeholder{color:#8a8a8a}
+#in.bad{background:#ff6b6b;animation:shk .45s}
+@keyframes shk{20%{translate:calc(-2*var(--u))}40%{translate:calc(2*var(--u))}60%{translate:calc(-1.4*var(--u))}80%{translate:calc(1.4*var(--u))}}
+#hw{left:calc(14.2*var(--u));top:calc(110.2*var(--u));width:calc(47.7*var(--u));border-radius:calc(5*var(--u));text-align:center;padding:calc(1*var(--u)) calc(2*var(--u)) calc(2*var(--u));font:400 calc(4.4*var(--u))/calc(5.4*var(--u)) var(--P);display:none}
+#hw b{display:block;font-weight:400;font-size:calc(5.4*var(--u))}#hw div{font-family:var(--L);color:var(--o);font-size:calc(4.4*var(--u));text-transform:none}
+.fw{left:calc(73.8*var(--u));top:calc(34*var(--u));width:calc(8*var(--u));display:flex;flex-direction:column;align-items:center;z-index:2;pointer-events:none}
+.fw span{font:700 calc(5.6*var(--u))/calc(6.6*var(--u)) var(--P);-webkit-text-stroke:calc(.35*var(--u)) #111;paint-order:stroke fill}
+.fw span.sp{height:calc(3.5*var(--u))}
+/* over */
+#oh{left:0;width:100%;top:calc(11.6*var(--u));text-align:center;font:400 calc(8.6*var(--u))/calc(6.5*var(--u)) var(--P);color:var(--o)}
+#oc{left:calc(35.4*var(--u));top:calc(30*var(--u));width:calc(29.3*var(--u));height:calc(29.3*var(--u));border-radius:50%;background:#fff;border:calc(1*var(--u)) solid var(--o);display:grid;place-items:center;font-weight:800;font-style:italic;font-size:calc(21*var(--u));line-height:1;white-space:nowrap;color:#5bbdf8;text-shadow:calc(.8*var(--u)) calc(.8*var(--u)) 0 #777;padding:calc(5*var(--u)) calc(1.2*var(--u)) 0 0}
+#ob{left:calc(32*var(--u));top:calc(56.6*var(--u));width:calc(36.4*var(--u));height:calc(20.5*var(--u));border-radius:calc(5*var(--u));text-align:center;padding-top:calc(1.6*var(--u));font-weight:800;font-style:italic;font-size:calc(6.6*var(--u));line-height:calc(7.6*var(--u));text-shadow:calc(.35*var(--u)) 0 #f0c,calc(-.35*var(--u)) 0 #0cf}
+#cp{left:calc(32*var(--u));top:calc(76.9*var(--u));width:calc(36.4*var(--u));height:calc(8.4*var(--u));border-radius:calc(5*var(--u));font:700 calc(3*var(--u)) var(--P);white-space:nowrap;display:flex;align-items:center;padding-left:calc(3.2*var(--u));gap:calc(2*var(--u));color:#000}
+#cp i{margin-left:auto;margin-right:calc(-.3*var(--u));flex:none;width:calc(7.4*var(--u));height:calc(7.4*var(--u));border-radius:50%;border:calc(.9*var(--u)) solid var(--o);background:#fff;display:grid;place-items:center}#cp i svg{width:calc(4*var(--u));height:calc(4*var(--u));fill:none;stroke:#c97a00;stroke-width:9;stroke-linejoin:round}
+#os{left:0;width:100%;top:calc(88*var(--u));text-align:center;font-weight:300;font-size:calc(4.5*var(--u));color:#fff}
+#op{left:0;width:100%;top:calc(94*var(--u));text-align:center;font-style:italic;font-weight:300;font-size:calc(5.2*var(--u));color:#fff}
+#om{left:calc(5*var(--u));top:calc(103*var(--u));width:calc(60*var(--u));font-weight:300;font-size:calc(4*var(--u));color:var(--gd);line-height:1.3}
+
+#go,#dn,#sc,#dl,#al s,#oc,#ob,#op,#mp h2{font-family:var(--B);font-weight:400;font-style:normal}
+#ttl,#tag,#htp,#os,#om,#mp,#mm{font-weight:400}
+#side,.snd{z-index:9}
+#stage::after{content:"";position:absolute;inset:0;z-index:50;pointer-events:none;--c:.394dvh;background:repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 var(--c),rgba(255,255,255,.05) var(--c) calc(2*var(--c))),repeating-linear-gradient(90deg,rgba(0,0,0,.14) 0 var(--c),rgba(255,255,255,.05) var(--c) calc(2*var(--c)))}
+#stage *{-webkit-font-smoothing:none;image-rendering:pixelated}
+@media (prefers-reduced-motion:reduce){#water svg,#drop,#rip circle{animation:none}}
+
+#spig{overflow:visible}
+@media(min-width:820px){
+#pl{--u:.7407cqw;width:min(100vw,75.94dvh);height:min(100dvh,131.7vw)}
+#go,#bh,#htp,#in,#hw,#oc,#ob,#cp,#mp,#spig,#stream,#drop,#rip,.fw{margin-left:calc(17.5*var(--u))}
+#sc,#dl,#hb,#gu{margin-left:calc(26*var(--u))}
+#tm{right:calc(17.5*var(--u))}
+#hb,#gu{width:calc(19*var(--u));border:calc(1*var(--u)) solid var(--o);border-radius:calc(6*var(--u));padding-left:0}
+#al{left:calc(6*var(--u));width:calc(38*var(--u));border:calc(1*var(--u)) solid var(--o);border-radius:calc(6*var(--u));padding-left:calc(3.5*var(--u))}
+}
+#tw{position:absolute;left:calc(6*var(--u));top:calc(15.3*var(--u));width:calc(64.2*var(--u));z-index:1}
+#tw #tb{position:relative;left:0;top:0;width:100%}
+#tw #dots{position:relative;left:0;top:0;margin:calc(-.6*var(--u)) auto 0;z-index:-1}
+</style></head><body>
+<div id="stage" class="intro" data-s="home">
+  <div id="water" class="a"><svg viewBox="0 0 200 10" preserveAspectRatio="none"><path d="M0 10V5Q12.5 0 25 5T50 5T75 5T100 5T125 5T150 5T175 5T200 5V10Z"/></svg></div>
+  <div id="pl">
+  <div id="stream" class="a"></div>
+  <svg id="spig" class="a" viewBox="0 0 283 282" fill="#fff"><g class="hd"><rect x="118" y="12" width="150" height="24" rx="12"/><rect x="187" y="0" width="12" height="22" rx="6"/></g><rect x="175" y="34" width="36" height="72"/><rect x="148" y="103" width="90" height="35" rx="14"/><path d="M21 250V176Q21 136 62 136H283V202H86V250Z"/><rect x="0" y="250" width="105" height="30" rx="15"/><rect x="270" y="136" width="4000" height="66"/></svg>
+  <div id="drop" class="a"></div><div id="rip" class="a"><svg viewBox="0 0 200 200"><g transform="rotate(20 100 100)"><circle cx="100" cy="100" r="18" stroke-width="3" pathLength="100" stroke-dasharray="70 30" style="--d:0.00s"/></g><g transform="rotate(0 100 100)"><circle cx="100" cy="100" r="24" stroke-width="1" pathLength="100" stroke-dasharray="25 75" style="--d:0.07s"/></g><g transform="rotate(200 100 100)"><circle cx="100" cy="100" r="30" stroke-width="2.6" pathLength="100" stroke-dasharray="55 8 25 12" style="--d:0.14s"/></g><g transform="rotate(100 100 100)"><circle cx="100" cy="100" r="43" stroke-width="3.2" pathLength="100" stroke-dasharray="92 8" style="--d:0.21s"/></g><g transform="rotate(90 100 100)"><circle cx="100" cy="100" r="50" stroke-width="1.2" pathLength="100" stroke-dasharray="30 70" style="--d:0.28s"/></g><g transform="rotate(300 100 100)"><circle cx="100" cy="100" r="56" stroke-width="2.4" pathLength="100" stroke-dasharray="40 10 35 15" style="--d:0.35s"/></g><g transform="rotate(60 100 100)"><circle cx="100" cy="100" r="68" stroke-width="3" pathLength="100" stroke-dasharray="96 4" style="--d:0.42s"/></g><g transform="rotate(210 100 100)"><circle cx="100" cy="100" r="74" stroke-width="1" pathLength="100" stroke-dasharray="35 65" style="--d:0.49s"/></g><g transform="rotate(150 100 100)"><circle cx="100" cy="100" r="80" stroke-width="2" pathLength="100" stroke-dasharray="30 12 40 18" style="--d:0.56s"/></g><g transform="rotate(330 100 100)"><circle cx="100" cy="100" r="87" stroke-width="1.2" pathLength="100" stroke-dasharray="20 80" style="--d:0.63s"/></g><g transform="rotate(250 100 100)"><circle cx="100" cy="100" r="92" stroke-width="3" pathLength="100" stroke-dasharray="60 10 22 8" style="--d:0.70s"/></g></svg></div>
+
+  <button id="hamb" class="a" aria-label="Menu"><i></i><i></i><i></i></button>
+  <div id="side" class="a">
+    <button class="snd" aria-label="Sound"><svg class="f" viewBox="0 0 100 80"><path d="M5 28h18l24-20v64L23 52H5z"/><path d="M60 24q10 16 0 32M72 14q18 26 0 52" stroke="#FFB95A" stroke-width="7" fill="none" stroke-linecap="round" style="stroke:#FFB95A;fill:none"/></svg></button>
+    <a href="https://instagram.com/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 100 100"><rect x="8" y="8" width="84" height="84" rx="24"/><circle cx="50" cy="50" r="20"/><circle cx="74" cy="26" r="3" class="f"/></svg></a>
+    <a href="#" aria-label="Merch"><svg viewBox="0 0 100 100"><path d="M32 8L6 24l12 22 12-6v52h40V40l12 6 12-22L68 8Q50 26 32 8Z"/></svg></a>
+  </div>
+  <button class="snd a" id="snd2" aria-label="Sound"><svg class="f" viewBox="0 0 100 80"><path d="M5 28h18l24-20v64L23 52H5z" style="fill:#fff"/><path d="M60 24q10 16 0 32M72 14q18 26 0 52" style="stroke:#fff;fill:none" stroke-width="7" stroke-linecap="round"/></svg></button>
+
+  <section id="home" class="scr">
+    <div id="ttl" class="ui">tripppl.io</div>
+    <div id="tag" class="ui">3 MINUTES | 3 TRUTHS<br>ONLY 3 CORRECT ANSWERS</div>
+    <svg id="bh" class="ui" viewBox="0 0 160 130" fill="#fff"><g class="hd"><rect x="5" y="12" width="150" height="26" rx="13"/><rect x="74" y="0" width="12" height="20" rx="6"/></g><rect x="62" y="36" width="36" height="60"/><rect x="30" y="92" width="100" height="40" rx="16"/></svg>
+    <button id="go" class="ui">TURN THE DAILY SPIGOT</button>
+    <button id="htp" class="ui">HOW TO PLAY</button>
+    <div id="dn" class="ui"></div>
+  </section>
+
+  <section id="game" class="scr">
+    <div id="cat"><b></b><span></span><span></span><span></span></div>
+    <div id="th" class="bx ui a">THE TRUTHS</div>
+    <div id="tw"><ul id="tb" class="bx ui"></ul><div id="dots" class="bx ui"><i></i><i></i><i></i></div></div>
+    <div id="tm" class="ui">3:00</div>
+    <div id="sc" class="ui">0</div><div id="dl"></div>
+    <button id="hb" class="sb ui">HINT</button>
+    <button id="gu" class="sb ui">GIVE UP</button>
+    <ul id="al" class="ui"></ul>
+    <input id="in" class="bx ui" placeholder="TYPE ANSWER HERE..." autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div id="hw" class="bx ui"><b>HINTS</b><span id="hl"></span></div>
+  </section>
+
+  <section id="over" class="scr">
+    <div id="oh">YOUR<br>SCORE</div><div id="oc">0</div>
+    <div id="ob" class="bx"></div>
+    <button id="cp" class="bx">COPY RESULTS<i><svg viewBox="0 0 100 100"><rect x="34" y="34" width="58" height="58" rx="10"/><path d="M66 20V16Q66 8 58 8H16Q8 8 8 16V58Q8 66 16 66H20"/></svg></i></button>
+    <div id="os"></div><div id="op"></div><div id="om"></div>
+  </section>
+
+  <div id="menu" class="a"><div id="mm" class="a"><div>About me</div><div class="d">Archive (soon)</div><div class="d">Sign in (soon)</div></div></div>
+  <div id="modal" class="a"><div id="mp" class="a"><button id="mx" class="a" aria-label="Close"><svg viewBox="0 0 100 100"><path d="M10 10L90 90M90 10L10 90"/></svg></button>
+    <h2>HOW TO PLAY</h2><ul>
+    <li>Every puzzle has three true statements that apply to three answers--and three answers only.</li>
+    <li>You have <u>three</u> minutes to guess these three answers. One will be <span class="p">EASY PEASY</span>, one will be <span class="g">PRETTY TRICKY</span>, and the final will be <span class="y">WICKED HARD</span>.</li>
+    <li>You can guess in any order though.</li></ul>
+    <h2>SCORING</h2><ul>
+    <li>The highest score you can get is 300 points, which is only possible if you get all three answers in the first 30 seconds without using any hints.</li>
+    <li>After that, your score is based on how many answers you get, how quickly you get them, and how many hints you use.</li>
+    <li>Harder answers give you more points!</li></ul></div></div>
+</div></div>
+<script src="puzzles.js"></script>
+<script>
+const $=s=>document.querySelector(s),st=$('#stage'),KEY='tripppl_v1';
+const D=JSON.parse(localStorage.getItem(KEY)||'{"res":{},"mute":0}');
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
+const COL=['var(--pk)','var(--gn)','var(--gd)'],NAMES=['EASY PEASY','PRETTY TRICKY','WICKED HARD'],PTS=[50,100,150];
+const todayET=()=>new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'});
+const prev=d=>new Date(Date.parse(d)-864e5).toISOString().slice(0,10);
+const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+const keys=Object.keys(PUZZLES).sort();
+const t0=todayET(),pk=keys.filter(k=>k<=t0).pop()||keys[0],P=PUZZLES[pk];
+const num=Math.round((Date.parse(pk)-Date.parse(LAUNCH_DATE))/864e5)+1;
+let S={};
+/* sound */
+let ac;function snd(f,d=.12,t='square'){if(D.mute)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.value=f;g.gain.value=.05;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function mute(){D.mute=D.mute?0:1;save();document.querySelectorAll('.snd').forEach(b=>b.classList.toggle('m',!!D.mute))}
+document.querySelectorAll('.snd').forEach(b=>{b.onclick=mute;b.classList.toggle('m',!!D.mute)});
+/* streak + home */
+function streak(){let d=t0;if(!D.res[d])d=prev(d);let n=0;while(D.res[d]){n++;d=prev(d)}return n}
+function homeLine(){$('#dn').textContent=`daily puzzle #${num} | streak ${streak()}`}
+homeLine();setTimeout(()=>st.classList.remove('intro'),2700);
+/* menus */
+$('#htp').onclick=()=>$('#modal').classList.add('on');$('#mx').onclick=()=>$('#modal').classList.remove('on');
+$('#hamb').onclick=()=>$('#menu').classList.toggle('on');$('#menu').onclick=e=>{if(e.target.id==='menu')$('#menu').classList.remove('on')};
+/* matching */
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,' and ').replace(/[^a-z0-9 ]/g,'').replace(/\b(the|a|an)\b/g,' ').replace(/\s+/g,' ').trim();
+function lev(a,b){const m=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=m[0];m[0]=i;for(let j=1;j<=b.length;j++){const t=m[j];m[j]=Math.min(m[j]+1,m[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return m[b.length]}
+function matches(g,ans){g=norm(g);if(!g)return false;return [ans.name,...ans.alt].some(n=>{n=norm(n);const a=g.replace(/ /g,''),b=n.replace(/ /g,'');if(a===b)return true;if(b.length<4)return false;return lev(a,b)<=Math.max(1,Math.floor(b.length*.2))})}
+/* start */
+function begin(){
+  if(D.res[pk]){return showOver(D.res[pk])}
+  $('#bh').parentNode.classList.add('turn');$('#spig').classList.add('turn');
+  setTimeout(()=>{
+    S={solved:[0,0,0],hinted:[0,0,0],hints:0,el:0,done:0};
+    $('#cat b').textContent=P.cat;[...document.querySelectorAll('#cat span')].forEach((s,i)=>s.textContent=P.desc[i]);
+    $('#tb').innerHTML=P.truths.map(t=>`<li style="list-style:disc">${t}</li>`).join('');
+    $('#water').style.height='14%';streamTo(.14);st.dataset.s='game';snd(220,.3,'sawtooth');
+  },300);
+  setTimeout(()=>{st.classList.add('live');$('#in').focus()},1000);
+  setTimeout(()=>{S.t=performance.now();S.iv=setInterval(tick,100)},1100);
+}
+$('#go').onclick=begin;
+const score=el=>S.solved.reduce((s,v,i)=>s+(v?PTS[i]:0),0)-2*Math.floor(el/3)-30*S.hints;
+function tick(){
+  S.el=Math.min(180,(performance.now()-S.t)/1000);
+  $('#tm').textContent=fmt(Math.ceil(180-S.el));$('#sc').textContent=score(S.el);
+  $('#water').style.height=(14+86*S.el/180)+'%';streamTo((14+86*S.el/180)/100);
+  const s=Math.floor(S.el);if(s>0&&s%30===0&&S.lastShine!==s){S.lastShine=s;shine()}
+  if(S.el>=180)finish('time');
+}
+function streamTo(f){const sh=innerHeight,ph=$('#pl').clientHeight;$('#stream').style.bottom=Math.max(0,sh*f-(sh-ph)/2)+'px'}
+function shine(){const h=$('#hb');h.classList.remove('shine');void h.offsetWidth;if(!h.disabled)h.classList.add('shine')}
+function delta(t,c){const d=$('#dl');d.textContent=t;d.style.color=c;d.classList.remove('show');void d.offsetWidth;d.classList.add('show')}
+/* floating words down the stream */
+function floatWord(txt,c){
+  const w=document.createElement('div');w.className='fw a';w.style.color=c;
+  w.innerHTML=[...txt].map(ch=>ch===' '?'<span class="sp"></span>':`<span style="color:${c};rotate:${(Math.random()*30-15).toFixed(0)}deg;translate:calc(${(Math.random()*2-1).toFixed(1)}*var(--u)) 0">${ch}</span>`).join('');
+  $('#game').appendChild(w);
+  const r=$('#pl').getBoundingClientRect(),U=r.height/177.78,sh=innerHeight,wf=parseFloat($('#water').style.height)/100,top=34*U,h=w.offsetHeight,dist=Math.max(0,sh*(1-wf)-(sh-r.height)/2-top-h);
+  w.animate([{transform:'translateY(0)',opacity:0},{opacity:1,offset:.08},{transform:`translateY(${dist}px)`,opacity:1}],{duration:3600,easing:'ease-in'}).onfinish=()=>w.remove();
+}
+/* guessing */
+function guess(){
+  if(S.done)return;const inp=$('#in'),v=inp.value;inp.value='';
+  if(!v.trim())return;
+  const i=P.answers.findIndex((a,k)=>!S.solved[k]&&matches(v,a));
+  if(i<0){inp.classList.remove('bad');void inp.offsetWidth;inp.classList.add('bad');snd(110,.25,'sawtooth');return}
+  S.solved[i]=1;snd(520+i*160,.2);
+  $('#dots').children[i].style.background=COL[i];
+  $('#al').style.display='block';renderAns();
+  floatWord(NAMES[i],COL[i]);delta('+'+PTS[i],'#00c060');
+  $('#sc').textContent=score(S.el);renderHints();
+  if(S.solved.every(Boolean))finish('win');
+}
+function renderAns(){$('#al').innerHTML=P.answers.map((a,i)=>`<li><s>${i+1}.</s><span style="color:${COL[i]}">${S.solved[i]?a.name:''}</span></li>`).join('')}
+$('#in').addEventListener('keydown',e=>{if(e.key==='Enter')guess()});
+/* hints */
+function renderHints(){
+  const lines=P.hints.map((h,i)=>S.hinted[i]&&!S.solved[i]?`<div>${h}</div>`:'').join('');
+  $('#hw').style.display=lines?'block':'none';$('#hl').innerHTML=lines;
+  $('#hb').disabled=!P.answers.some((a,i)=>!S.solved[i]&&!S.hinted[i]);
+}
+$('#hb').onclick=()=>{
+  if(S.done)return;const i=P.answers.findIndex((a,k)=>!S.solved[k]&&!S.hinted[k]);if(i<0)return;
+  S.hinted[i]=1;S.hints++;renderHints();floatWord('USED HINT','#e01b1b');delta('-30','#f00');snd(300,.2,'triangle');$('#sc').textContent=score(S.el);
+};
+$('#gu').onclick=()=>finish('gave up');
+/* finish */
+function finish(why){
+  if(S.done)return;S.done=1;clearInterval(S.iv);
+  const all=S.solved.every(Boolean),el=all?S.el:180,sc=all&&el<=30&&!S.hints?300:score(el);
+  const r={score:sc,time:Math.round(S.el),hints:S.hints,solved:S.solved,why,num};
+  D.res[pk]=r;save();homeLine();
+  setTimeout(()=>showOver(r),all?1500:300);
+}
+/* game over */
+function stats(){const v=Object.values(D.res);const wins=v.filter(r=>r.solved.every(Boolean));
+  return{best:wins.length?Math.min(...wins.map(r=>r.time)):null,hi:Math.max(...v.map(r=>r.score)),avg:Math.round(v.reduce((s,r)=>s+r.score,0)/v.length)}}
+// Real "better than X% of players" needs the database (Supabase). Until it's connected this returns null and the line stays hidden.
+function percentile(score){return null}
+function showOver(r){
+  st.classList.remove('live');clearInterval(S.iv);
+  $('#oc').textContent=r.score;$('#oc').style.fontSize=String(r.score).length>3?'calc(15*var(--u))':'';
+  const all=r.solved.every(Boolean);
+  $('#ob').innerHTML=(all?'Time: '+fmt(r.time):r.why==='gave up'?'Gave Up':"Time's Up")+'<br>'+(r.hints?r.hints+(r.hints>1?' Hints':' Hint')+' Used':'No Hints Used');
+  const s=stats();$('#os').textContent=`Best Time ${s.best==null?'--':fmt(s.best)} | Highest Score ${s.hi} | Average Score ${s.avg}`;
+  const p=percentile(r.score);$('#op').textContent=p==null?'':`You Did Better Than ${p}% of Players`;
+  const miss=P.answers.filter((a,i)=>!r.solved[i]).map(a=>a.name);$('#om').textContent=miss.length?'Missed: '+miss.join(', '):'';
+  $('#water').style.height='15%';st.dataset.s='over';
+  window.lastResult=r;
+}
+$('#cp').onclick=()=>{
+  const r=window.lastResult,sq=r.solved.map((v,i)=>v?['\u{1F338}','\u{1F7E9}','\u{1F7E8}'][i]:'\u2B1B').join('');
+  const txt=`tripppl.io #${num}\n${r.score} points ${sq}\n${r.solved.every(Boolean)?'\u23F1 '+fmt(r.time):'\u23F1 Time ran out'} | ${r.hints?'\u{1F4A1} '+r.hints+' hint'+(r.hints>1?'s':''):'No hints'}\nhttps://tripppl.io`;
+  const done=()=>{const b=$('#cp');const o=b.firstChild;o.textContent='COPIED!';setTimeout(()=>o.textContent='COPY RESULTS',1500)};
+  (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(done,()=>{const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();done()});
+};
+</script></body></html>
