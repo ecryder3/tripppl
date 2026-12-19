@@ -83,10 +83,12 @@ function renderList(){const t=etToday();let h='',miss=0;
  $('#gaps').innerHTML=miss?`<div class="warn"><b>${miss} of the next 14 days have no puzzle scheduled.</b> Players will see the most recent puzzle again on those days.</div>`:'<div class="warn" style="border-color:var(--gn)">The next 14 days are all scheduled.</div>'}
 const L=['d0','d1','d2','t0','t1','t2','a0','a1','a2','x0','x1','x2','h0','h1','h2'];
 function fill(p,d){$('#f_date').value=d;$('#f_cat').value=p?p.category:'NAMES';
- const D=p?p.descriptor:[];[0,1,2].forEach(i=>{$('#d'+i).value=D[i]||'';$('#t'+i).value=p?p.truths[i]||'':'';$('#a'+i).value=p?p.answers[i].name:'';$('#x'+i).value=p?(p.answers[i].alt||[]).join(', '):'';$('#h'+i).value=p?p.hints[i]||'':''})}
+ const D=p?p.descriptor:DESC[$('#f_cat').value];[0,1,2].forEach(i=>{$('#d'+i).value=D[i]||'';$('#t'+i).value=p?p.truths[i]||'':'';$('#a'+i).value=p?p.answers[i].name:'';$('#x'+i).value=p?(p.answers[i].alt||[]).join(', '):'';$('#h'+i).value=p?p.hints[i]||'':''})}
 function edit(d){sel=d;const p=rows[d];fill(p,d);$('#eh').textContent=(p?'Edit':'New')+' puzzle'+(pnum(d)>0?' #'+pnum(d):'')+' · '+nice(d);$('#del').classList.toggle('hide',!p);$('#fmsg').textContent='';renderList()}
 $('#clr').onclick=()=>{fill(null,$('#f_date').value||etToday());$('#fmsg').textContent=''};
-$('#f_cat').onchange=()=>{if($('#f_cat').value==='NAMES'&&!$('#d0').value){['Alive or dead','real or fictional','human or not'].forEach((x,i)=>$('#d'+i).value=x)}};
+const DESC={'NAMES':['Alive or Dead','Real or Fictional','Human or Not'],'TITLES':['Movies or TV','Books, graphic or not','Songs and video games'],'REAL WORLD':['Anything modern or historical','Anything you can touch','Anything on a map']};
+const setDesc=()=>DESC[$('#f_cat').value].forEach((x,i)=>$('#d'+i).value=x);
+$('#f_cat').onchange=setDesc;
 $('#save').onclick=async()=>{const m=$('#fmsg');m.className='err';m.textContent='';const g=i=>$('#'+i).value.trim(),d=g('f_date');
  if(!d)return m.textContent='Pick a date.';
  for(const i of [0,1,2]){if(!g('t'+i))return m.textContent='Fill in all three truths.';if(!g('a'+i))return m.textContent='Fill in all three answers.';if(!g('h'+i))return m.textContent='Fill in all three hints.'}
