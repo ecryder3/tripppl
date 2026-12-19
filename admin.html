@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>tripppl admin</title>
+<meta name="claude:search" content="Private admin dashboard for Tripppl.io. Sign in to schedule daily puzzles weeks ahead and see player traffic, scores and answer difficulty.">
+<style>
+@font-face{font-family:'Air Light';src:url(Fonts/AirAmericana-Light.ttf),url(fonts/AirAmericana-Light.ttf)}
+@font-face{font-family:'Air Bold';src:url(Fonts/AirAmericana-BoldItalic.ttf),url(fonts/AirAmericana-BoldItalic.ttf)}
+:root{--o:#FFB95A;--b:#45A3E5;--pk:#FFA6DD;--gn:#00C060;--gd:#FFB400;--bg:#0b0b0b;--card:#161616;--line:#2c2c2c;--tx:#e8e8e8;--mut:#8b8b8b;--bad:#ff6b6b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 'Air Light',system-ui,sans-serif}
+h1,h2,h3{font-family:'Air Bold',system-ui;font-weight:400;margin:0;color:var(--o)}
+header{display:flex;gap:10px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5;flex-wrap:wrap}
+header h1{font-size:26px;margin-right:auto}
+button,.btn{font:inherit;background:var(--card);color:var(--o);border:1px solid var(--o);border-radius:8px;padding:7px 14px;cursor:pointer}
+button.on{background:var(--o);color:#000}button.pri{background:var(--o);color:#000}button.del{color:var(--bad);border-color:var(--bad)}
+main{padding:16px;max-width:1150px;margin:auto}.hide{display:none!important}
+input,select{font:inherit;background:#0f0f0f;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 3px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+#login{max-width:360px;margin:12vh auto}#msg,.err{color:var(--bad);min-height:20px;margin-top:8px}.ok{color:var(--gn)}
+.grid{display:grid;grid-template-columns:minmax(300px,1fr) 1.2fr;gap:16px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+.row{display:flex;gap:10px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line);cursor:pointer;font-size:14px}.row:hover{background:#1d1d1d}.row.sel{background:#262017;outline:1px solid var(--o)}
+.row .d{width:92px;color:var(--mut)}.row .t{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row.miss .t{color:var(--bad)}
+.tag{font-size:11px;padding:2px 7px;border-radius:99px;border:1px solid var(--line);color:var(--mut)}.tag.live{color:var(--gn);border-color:var(--gn)}
+.cols3{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ans{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}
+.chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:16px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}.chip b{display:block;font:28px 'Air Bold';color:var(--o)}.chip span{font-size:12px;color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:400}
+.wrap{overflow-x:auto}.bar{height:10px;border-radius:5px;background:var(--b);min-width:2px}.barrow{display:grid;grid-template-columns:110px 1fr 56px;gap:8px;align-items:center;margin:6px 0;font-size:14px}
+.chart{display:flex;align-items:flex-end;gap:3px;height:120px}.chart i{flex:1;background:var(--b);min-height:2px;border-radius:2px 2px 0 0;position:relative}.chart i.p{background:var(--o);opacity:.9}
+.warn{background:#2a1c10;border:1px solid var(--o);border-radius:8px;padding:8px 12px;margin-bottom:12px;font-size:14px}.small{font-size:13px;color:var(--mut)}
+</style></head><body>
+<header><h1>tripppl admin</h1><span id="nav" class="hide"><button id="tS" class="on">Schedule</button> <button id="tD">Dashboard</button> <button id="out">Sign out</button></span></header>
+<main>
+<section id="login" class="card"><h2>Sign in</h2><label>Email</label><input id="em" type="email" autocomplete="username"><label>Password</label><input id="pw" type="password" autocomplete="current-password"><p><button class="pri" id="go">Sign in</button></p><div id="msg"></div></section>
+
+<section id="sched" class="hide"><div id="gaps"></div><div class="grid">
+ <div class="card" style="padding:0"><div style="padding:14px 16px;border-bottom:1px solid var(--line)"><h2>Next 60 days</h2><div class="small">Click a day to add or edit its puzzle. Red = nothing scheduled.</div></div><div id="list"></div></div>
+ <div class="card"><h2 id="eh">Puzzle</h2>
+  <div class="cols3"><div><label>Date (Eastern Time)</label><input id="f_date" type="date"></div><div><label>Category</label><select id="f_cat"><option>NAMES</option><option>TITLES</option><option>REAL WORLD</option></select></div></div>
+  <label>Category description (3 short lines, shown in the water)</label>
+  <div class="cols3" style="grid-template-columns:repeat(3,1fr)"><input id="d0" placeholder="Alive or dead"><input id="d1" placeholder="real or fictional"><input id="d2" placeholder="human or not"></div>
+  <label>The three truths</label><input id="t0" placeholder="Truth 1"><div style="height:6px"></div><input id="t1" placeholder="Truth 2"><div style="height:6px"></div><input id="t2" placeholder="Truth 3">
+  <label>Answers (easy, tricky, wicked hard) &mdash; alternate spellings or nicknames also accepted, comma separated</label>
+  <div class="ans"><input id="a0" placeholder="EASY PEASY answer"><input id="x0" placeholder="alternates (optional)"></div>
+  <div class="ans"><input id="a1" placeholder="PRETTY TRICKY answer"><input id="x1" placeholder="alternates (optional)"></div>
+  <div class="ans"><input id="a2" placeholder="WICKED HARD answer"><input id="x2" placeholder="alternates (optional)"></div>
+  <label>Hints (three words each)</label><div class="cols3" style="grid-template-columns:repeat(3,1fr)"><input id="h0" placeholder="Easy hint"><input id="h1" placeholder="Tricky hint"><input id="h2" placeholder="Hard hint"></div>
+  <div id="fmsg" class="err"></div>
+  <p style="display:flex;gap:10px"><button class="pri" id="save">Save puzzle</button><button id="clr">Clear form</button><button class="del hide" id="del" style="margin-left:auto">Delete</button></p>
+ </div></div></section>
+
+<section id="dash" class="hide"><div id="chips" class="chips"></div>
+ <div class="card"><h2>Last 30 days</h2><div class="small">Orange = finished games, blue = visitors</div><div id="chart" class="chart" style="margin:12px 0"></div><div class="wrap"><table id="tbl"></table></div></div>
+ <div class="grid"><div class="card"><h2>How hard was each puzzle?</h2><label>Puzzle day</label><select id="pday"></select><div id="pst" style="margin-top:12px"></div></div>
+ <div class="card"><h2>Where players come from</h2><div id="refs"></div><h3 style="margin-top:16px">Devices</h3><div id="devs"></div>
+ <p class="small">Page views from search engines and ads need a separate tool. Turn on Vercel Analytics in your Vercel project for that.</p></div></div></section>
+</main>
+<script src="config.js"></script>
+<script>
+const $=s=>document.querySelector(s),K='tp_admin_sess',esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let sess=JSON.parse(localStorage.getItem(K)||'null'),rows={},sel=null;
+const etToday=()=>new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'});
+const addDays=(d,n)=>new Date(Date.parse(d)+n*864e5).toISOString().slice(0,10);
+const pnum=d=>Math.round((Date.parse(d)-Date.parse(LAUNCH_DATE))/864e5)+1;
+const fmt=t=>t==null?'--':Math.floor(t/60)+':'+String(Math.round(t%60)).padStart(2,'0');
+const nice=d=>new Date(d+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+async function auth(body,grant){const r=await fetch(SB.url+'/auth/v1/token?grant_type='+grant,{method:'POST',headers:{apikey:SB.key,'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json();if(!r.ok)throw new Error(j.error_description||j.msg||'Sign in failed');sess={a:j.access_token,r:j.refresh_token};localStorage.setItem(K,JSON.stringify(sess))}
+async function api(path,opt={}){const go=()=>fetch(SB.url+path,{...opt,headers:{apikey:SB.key,'Content-Type':'application/json',Authorization:'Bearer '+sess.a,...(opt.headers||{})}});let r=await go();
+ if(r.status===401||(r.status===400&&path.includes('rpc'))){try{await auth({refresh_token:sess.r},'refresh_token');r=await go()}catch(e){signOut();throw e}}return r}
+function signOut(){localStorage.removeItem(K);sess=null;location.reload()}
+$('#go').onclick=async()=>{$('#msg').textContent='';try{await auth({email:$('#em').value.trim(),password:$('#pw').value},'password');start()}catch(e){$('#msg').textContent=e.message}};
+$('#pw').onkeydown=e=>{if(e.key==='Enter')$('#go').click()};$('#out').onclick=signOut;
+function tab(t){['sched','dash'].forEach(x=>$('#'+x).classList.toggle('hide',x!==t));$('#tS').classList.toggle('on',t==='sched');$('#tD').classList.toggle('on',t==='dash');if(t==='dash')loadDash()}
+$('#tS').onclick=()=>tab('sched');$('#tD').onclick=()=>tab('dash');
+async function start(){$('#login').classList.add('hide');$('#nav').classList.remove('hide');await loadSched();tab('sched')}
+/* ---------- schedule ---------- */
+async function loadSched(){const r=await api('/rest/v1/puzzles?select=*&order=puzzle_date.desc&limit=500');if(!r.ok){$('#list').innerHTML='<div class="row"><span class="err">Could not load puzzles. Did you run setup.sql?</span></div>';return}
+ rows={};(await r.json()).forEach(p=>rows[p.puzzle_date]=p);renderList()}
+function renderList(){const t=etToday();let h='',miss=0;
+ for(let i=-2;i<60;i++){const d=addDays(t,i),p=rows[d];if(!p&&i>=0&&i<14)miss++;
+  h+=`<div class="row ${p?'':'miss'} ${sel===d?'sel':''}" data-d="${d}"><span class="d">${nice(d)}</span><span class="t">${p?esc(p.category+' · '+p.truths[0]):(d<t?'(no puzzle)':'NOT SCHEDULED')}</span>${d===t?'<span class="tag live">today</span>':d<t?'<span class="tag">past</span>':''}${pnum(d)>0?`<span class="tag">#${pnum(d)}</span>`:''}</div>`}
+ $('#list').innerHTML=h;document.querySelectorAll('.row[data-d]').forEach(e=>e.onclick=()=>edit(e.dataset.d));
+ $('#gaps').innerHTML=miss?`<div class="warn"><b>${miss} of the next 14 days have no puzzle scheduled.</b> Players will see the most recent puzzle again on those days.</div>`:'<div class="warn" style="border-color:var(--gn)">The next 14 days are all scheduled.</div>'}
+const L=['d0','d1','d2','t0','t1','t2','a0','a1','a2','x0','x1','x2','h0','h1','h2'];
+function fill(p,d){$('#f_date').value=d;$('#f_cat').value=p?p.category:'NAMES';
+ const D=p?p.descriptor:[];[0,1,2].forEach(i=>{$('#d'+i).value=D[i]||'';$('#t'+i).value=p?p.truths[i]||'':'';$('#a'+i).value=p?p.answers[i].name:'';$('#x'+i).value=p?(p.answers[i].alt||[]).join(', '):'';$('#h'+i).value=p?p.hints[i]||'':''})}
+function edit(d){sel=d;const p=rows[d];fill(p,d);$('#eh').textContent=(p?'Edit':'New')+' puzzle'+(pnum(d)>0?' #'+pnum(d):'')+' · '+nice(d);$('#del').classList.toggle('hide',!p);$('#fmsg').textContent='';renderList()}
+$('#clr').onclick=()=>{fill(null,$('#f_date').value||etToday());$('#fmsg').textContent=''};
+$('#f_cat').onchange=()=>{if($('#f_cat').value==='NAMES'&&!$('#d0').value){['Alive or dead','real or fictional','human or not'].forEach((x,i)=>$('#d'+i).value=x)}};
+$('#save').onclick=async()=>{const m=$('#fmsg');m.className='err';m.textContent='';const g=i=>$('#'+i).value.trim(),d=g('f_date');
+ if(!d)return m.textContent='Pick a date.';
+ for(const i of [0,1,2]){if(!g('t'+i))return m.textContent='Fill in all three truths.';if(!g('a'+i))return m.textContent='Fill in all three answers.';if(!g('h'+i))return m.textContent='Fill in all three hints.'}
+ const names=[0,1,2].map(i=>g('a'+i).toLowerCase());if(new Set(names).size<3)return m.textContent='Two answers are the same.';
+ const body={puzzle_date:d,category:g('f_cat'),descriptor:[0,1,2].map(i=>g('d'+i)).filter(Boolean),truths:[0,1,2].map(i=>g('t'+i)),answers:[0,1,2].map(i=>({name:g('a'+i),alt:g('x'+i).split(',').map(s=>s.trim()).filter(Boolean)})),hints:[0,1,2].map(i=>g('h'+i)),updated_at:new Date().toISOString()};
+ const dup=Object.values(rows).filter(p=>p.puzzle_date!==d).flatMap(p=>p.answers.map(a=>[a.name.toLowerCase(),p.puzzle_date])).filter(([n])=>names.includes(n))[0];
+ if(dup&&!confirm('"'+dup[0]+'" was already an answer on '+nice(dup[1])+'. Save anyway?'))return;
+ if(d<=etToday()&&!confirm('This day is today or already past, so players may see the change right away. Save?'))return;
+ const r=await api('/rest/v1/puzzles?on_conflict=puzzle_date',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(body)});
+ if(!r.ok){m.textContent='Could not save: '+(await r.text());return}
+ m.className='ok';m.textContent='Saved.';await loadSched();edit(d);$('#fmsg').className='ok';$('#fmsg').textContent='Saved.'};
+$('#del').onclick=async()=>{const d=$('#f_date').value;if(!confirm('Delete the puzzle for '+nice(d)+'?'))return;await api('/rest/v1/puzzles?puzzle_date=eq.'+d,{method:'DELETE'});await loadSched();fill(null,d);$('#del').classList.add('hide');$('#eh').textContent='Puzzle'};
+/* ---------- dashboard ---------- */
+const rpc=(n,b)=>api('/rest/v1/rpc/'+n,{method:'POST',body:JSON.stringify(b||{})}).then(r=>r.ok?r.json():[]);
+const pct=(a,b)=>b?Math.round(100*a/b)+'%':'--';
+async function loadDash(){const [days,refs,devs]=await Promise.all([rpc('admin_daily',{days:30}),rpc('admin_refs',{days:30}),rpc('admin_devices',{days:30})]);
+ const td=days[0]||{},y=days[1]||{},sum=k=>days.reduce((s,r)=>s+Number(r[k]||0),0);
+ const chip=(b,s)=>`<div class="chip"><b>${b}</b><span>${s}</span></div>`;
+ $('#chips').innerHTML=chip(td.visitors||0,'visitors today')+chip(td.plays||0,'games finished today')+chip(pct(td.plays,td.starts),'finish rate today')+chip(td.avg_score??'--','avg score today')+chip(sum('visitors'),'visitors, 30 days')+chip(sum('new_players'),'new players, 30 days')+chip(pct(sum('wins'),sum('plays')),'got all 3 (30 days)')+chip(y.visitors||0,'visitors yesterday');
+ const mx=Math.max(1,...days.map(r=>Math.max(+r.visitors,+r.plays)));
+ $('#chart').innerHTML=[...days].reverse().map(r=>`<i title="${r.day}: ${r.visitors} visitors, ${r.plays} finished" style="height:${100*r.visitors/mx}%"></i><i class="p" style="height:${100*r.plays/mx}%"></i>`).join('');
+ $('#tbl').innerHTML='<tr><th>Day</th><th>Visitors</th><th>New</th><th>Started</th><th>Finished</th><th>Finish %</th><th>All 3 %</th><th>Gave up</th><th>Avg score</th><th>Avg time (wins)</th><th>Avg hints</th></tr>'+days.map(r=>`<tr><td>${r.day}</td><td>${r.visitors}</td><td>${r.new_players}</td><td>${r.starts}</td><td>${r.plays}</td><td>${pct(r.plays,r.starts)}</td><td>${pct(r.wins,r.plays)}</td><td>${r.gave_up}</td><td>${r.avg_score??'--'}</td><td>${fmt(r.avg_win_secs)}</td><td>${r.avg_hints??'--'}</td></tr>`).join('');
+ const mr=Math.max(1,...refs.map(r=>+r.visits));$('#refs').innerHTML=refs.length?refs.map(r=>`<div class="barrow"><span>${esc(r.source)}</span><div class="bar" style="width:${100*r.visits/mr}%"></div><span>${r.visits}</span></div>`).join(''):'<div class="small">No visits yet.</div>';
+ const md=Math.max(1,...devs.map(r=>+r.visitors));$('#devs').innerHTML=devs.map(r=>`<div class="barrow"><span>${esc(r.device)}</span><div class="bar" style="width:${100*r.visitors/md}%"></div><span>${r.visitors}</span></div>`).join('');
+ const sel=$('#pday');sel.innerHTML=days.filter(r=>+r.plays>0).map(r=>`<option value="${r.day}">${nice(r.day)} (#${pnum(r.day)}) · ${r.plays} plays</option>`).join('')||'<option value="">no plays yet</option>';
+ sel.onchange=()=>puzStats(sel.value);puzStats(sel.value)}
+async function puzStats(d){if(!d){$('#pst').innerHTML='<div class="small">Stats appear once people have played.</div>';return}
+ const [s]=await rpc('admin_puzzle',{p_date:d}),p=rows[d],nm=i=>p?esc(p.answers[i].name):'answer '+(i+1);
+ const br=(l,v,c)=>`<div class="barrow"><span>${l}</span><div class="bar" style="width:${v||0}%;background:${c}"></div><span>${v==null?'--':v+'%'}</span></div>`;
+ $('#pst').innerHTML=`<div class="small">${s.players} players found:</div>`+br('Easy: '+nm(0),s.easy_pct,'var(--pk)')+br('Tricky: '+nm(1),s.tricky_pct,'var(--gn)')+br('Hard: '+nm(2),s.hard_pct,'var(--gd)')+`<div class="small" style="margin-top:10px">All three: ${s.all_three_pct??'--'}% · Used a hint: ${s.hint_pct??'--'}% · Avg score: ${s.avg_score??'--'} · Avg win time: ${fmt(s.avg_win_secs)}</div><div class="small" style="margin-top:6px">Aim: easy found by most (80%+), hard found by few (10 to 25%).</div>`}
+if(sess){api('/rest/v1/puzzles?select=puzzle_date&limit=1').then(r=>r.ok?start():(localStorage.removeItem(K),sess=null)).catch(()=>{sess=null})}
+</script></body></html>

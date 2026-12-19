@@ -221,6 +221,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     <li>Harder answers give you more points!</li></ul></div></div>
 </div></div>
 <script src="puzzles.js"></script>
+<script src="config.js"></script>
 <script>
 const $=s=>document.querySelector(s),st=$('#stage'),KEY='tripppl_v1';
 const D=JSON.parse(localStorage.getItem(KEY)||'{"res":{},"mute":0}');
@@ -230,17 +231,17 @@ const todayET=()=>new Date().toLocaleDateString('en-CA',{timeZone:'America/New_Y
 const prev=d=>new Date(Date.parse(d)-864e5).toISOString().slice(0,10);
 const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 const keys=Object.keys(PUZZLES).sort();
-const t0=todayET(),pk=keys.filter(k=>k<=t0).pop()||keys[0],P=PUZZLES[pk];
-const num=Math.round((Date.parse(pk)-Date.parse(LAUNCH_DATE))/864e5)+1;
+let t0=todayET(),pk=keys.filter(k=>k<=t0).pop()||keys[0],P=PUZZLES[pk];
+let num=Math.max(1,Math.round((Date.parse(pk)-Date.parse(LAUNCH_DATE))/864e5)+1);
 let S={};
 /* sound */
-const AC=window.AudioContext||window.webkitAudioContext,SB={},FILES={spigot:'spigot.mp3',drop:'drop.mp3',drum:'drum.mp3',slosh:'slosh.mp3',splash:'splash.mp3',run:'water-loop.wav'};let ctx,runSrc,runGain;
-try{ctx=new AC();Object.entries(FILES).forEach(([k,f])=>fetch('sounds/'+f).then(x=>x.arrayBuffer()).then(b=>ctx.decodeAudioData(b)).then(d=>{SB[k]=d;if(k==='run'&&window.S&&S.running)startRun()}).catch(()=>{}))}catch(e){}
+const AC=window.AudioContext||window.webkitAudioContext,BUF={},FILES={spigot:'spigot.mp3',drop:'drop.mp3',drum:'drum.mp3',slosh:'slosh.mp3',splash:'splash.mp3',run:'water-loop.wav'};let ctx,runSrc,runGain;
+try{ctx=new AC();Object.entries(FILES).forEach(([k,f])=>fetch('sounds/'+f).then(x=>x.arrayBuffer()).then(b=>ctx.decodeAudioData(b)).then(d=>{BUF[k]=d;if(k==='run'&&window.S&&S.running)startRun()}).catch(()=>{}))}catch(e){}
 function unlock(){if(ctx&&ctx.state!=='running')ctx.resume()}
 ['pointerdown','touchstart','keydown'].forEach(e=>addEventListener(e,unlock,{passive:true}));
-function play(k,v=1){if(D.mute||!ctx||!SB[k])return;unlock();const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=SB[k];g.gain.value=v;s.connect(g);g.connect(ctx.destination);s.start()}
+function play(k,v=1){if(D.mute||!ctx||!BUF[k])return;unlock();const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=BUF[k];g.gain.value=v;s.connect(g);g.connect(ctx.destination);s.start()}
 function beep(f,d=.09,v=.07){if(D.mute||!ctx)return;unlock();const o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(v,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+d);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+d)}
-function startRun(){if(D.mute||!ctx||!SB.run||runSrc)return;unlock();runSrc=ctx.createBufferSource();runGain=ctx.createGain();runGain.gain.value=0;runGain.gain.linearRampToValueAtTime(.6,ctx.currentTime+.4);runSrc.buffer=SB.run;runSrc.loop=true;runSrc.connect(runGain);runGain.connect(ctx.destination);runSrc.start()}
+function startRun(){if(D.mute||!ctx||!BUF.run||runSrc)return;unlock();runSrc=ctx.createBufferSource();runGain=ctx.createGain();runGain.gain.value=0;runGain.gain.linearRampToValueAtTime(.6,ctx.currentTime+.4);runSrc.buffer=BUF.run;runSrc.loop=true;runSrc.connect(runGain);runGain.connect(ctx.destination);runSrc.start()}
 function stopRun(){if(!runSrc)return;const o=runSrc,g=runGain;runSrc=null;g.gain.cancelScheduledValues(ctx.currentTime);g.gain.setValueAtTime(g.gain.value,ctx.currentTime);g.gain.linearRampToValueAtTime(0,ctx.currentTime+.4);setTimeout(()=>{try{o.stop()}catch(e){}},450)}
 function mute(){D.mute=D.mute?0:1;save();if(D.mute)stopRun();else if(window.S&&S.running)startRun();document.querySelectorAll('.snd').forEach(b=>b.classList.toggle('m',!!D.mute))}
 document.querySelectorAll('.snd').forEach(b=>{b.onclick=mute;b.classList.toggle('m',!!D.mute)});
@@ -248,6 +249,13 @@ document.querySelectorAll('.snd').forEach(b=>{b.onclick=mute;b.classList.toggle(
 function streak(){let d=t0;if(!D.res[d])d=prev(d);let n=0;while(D.res[d]){n++;d=prev(d)}return n}
 function homeLine(){$('#dn').textContent=`daily puzzle #${num} | streak ${streak()}`}
 homeLine();setTimeout(()=>st.classList.remove('intro'),2700);
+/* ---- database: today's puzzle, play logging, percentile ---- */
+const SBH=()=>({apikey:SB.key,'Content-Type':'application/json'});
+const pid=(()=>{let i=localStorage.getItem('tp_pid');if(!i){i=(crypto.randomUUID&&crypto.randomUUID())||'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const n=Math.random()*16|0;return(c=='x'?n:n&3|8).toString(16)});try{localStorage.setItem('tp_pid',i)}catch(e){}}return i})();
+const dev=innerWidth<820?'mobile':'desktop';
+function track(tbl,row){if(!window.SB)return;try{fetch(SB.url+'/rest/v1/'+tbl,{method:'POST',headers:{...SBH(),Prefer:'return=minimal'},body:JSON.stringify(row),keepalive:true}).catch(()=>{})}catch(e){}}
+const remoteReady=(!window.SB)?Promise.resolve():fetch(SB.url+'/rest/v1/puzzles?select=*&puzzle_date=lte.'+t0+'&order=puzzle_date.desc&limit=1',{headers:SBH()}).then(x=>x.ok?x.json():[]).then(rows=>{const x=rows[0];if(!x)return;pk=x.puzzle_date;P={cat:x.category,desc:x.descriptor,truths:x.truths,answers:x.answers.map(a=>({name:a.name,alt:a.alt||[]})),hints:x.hints};num=Math.max(1,Math.round((Date.parse(pk)-Date.parse(LAUNCH_DATE))/864e5)+1);homeLine()}).catch(()=>{});
+if(window.SB&&!sessionStorage.getItem('tp_v')){try{sessionStorage.setItem('tp_v','1')}catch(e){}let h='';try{h=new URL(document.referrer).hostname}catch(e){}if(h===location.hostname)h='';track('visits',{player_id:pid,ref:h,device:dev})}
 /* menus */
 $('#htp').onclick=()=>$('#modal').classList.add('on');$('#mx').onclick=()=>$('#modal').classList.remove('on');
 $('#hamb').onclick=()=>{play('drum');$('#menu').classList.toggle('on')};$('#menu').onclick=e=>{if(e.target.id==='menu')$('#menu').classList.remove('on')};
@@ -260,7 +268,7 @@ function begin(){
   if(D.res[pk]){return showOver(D.res[pk])}
   $('#bh').parentNode.classList.add('turn');$('#spig').classList.add('turn');play('spigot');
   setTimeout(()=>{
-    S={solved:[0,0,0],hinted:[0,0,0],hints:0,el:0,done:0,running:1};startRun();
+    S={solved:[0,0,0],hinted:[0,0,0],hints:0,el:0,done:0,running:1};startRun();track('starts',{puzzle_date:pk,player_id:pid});
     $('#cat b').textContent=P.cat;[...document.querySelectorAll('#cat span')].forEach((s,i)=>s.textContent=P.desc[i]);
     $('#tb').innerHTML=P.truths.map(t=>`<li style="list-style:disc">${t.replace(/&/g,'and')}</li>`).join('');
     $('#water').style.height='14%';st.dataset.s='game';fitTruths();streamTo();
@@ -268,7 +276,7 @@ function begin(){
   setTimeout(()=>{st.classList.add('live');$('#in').focus()},1000);
   setTimeout(()=>{S.t=performance.now();S.iv=setInterval(tick,100)},1100);
 }
-$('#go').onclick=begin;
+$('#go').onclick=()=>{Promise.race([remoteReady,new Promise(x=>setTimeout(x,1500))]).then(begin)};
 const score=el=>S.solved.reduce((s,v,i)=>s+(v?PTS[i]:0),0)-2*Math.floor(el/3)-30*S.hints;
 function tick(){
   S.el=Math.min(180,(performance.now()-S.t)/1000);
@@ -325,6 +333,7 @@ function finish(why){
   if(S.done)return;S.done=1;clearInterval(S.iv);
   const all=S.solved.every(Boolean),el=all?S.el:180,sc=all&&el<=30&&!S.hints?300:score(el);
   const r={score:sc,time:Math.round(S.el),hints:S.hints,solved:S.solved,why,num};
+  track('plays',{puzzle_date:pk,player_id:pid,score:sc,time_secs:Math.round(S.el),hints:S.hints,solved:S.solved.map(Boolean),outcome:why==='win'?'win':why==='gave up'?'gave up':'time',device:dev});
   D.res[pk]=r;save();homeLine();
   S.running=0;setTimeout(()=>{play('spigot');stopRun();showOver(r)},all?1500:300);
 }
@@ -332,14 +341,14 @@ function finish(why){
 function stats(){const v=Object.values(D.res);const wins=v.filter(r=>r.solved.every(Boolean));
   return{best:wins.length?Math.min(...wins.map(r=>r.time)):null,hi:Math.max(...v.map(r=>r.score)),avg:Math.round(v.reduce((s,r)=>s+r.score,0)/v.length)}}
 // Real "better than X% of players" needs the database (Supabase). Until it's connected this returns null and the line stays hidden.
-function percentile(score){return null}
+function percentile(score){if(!window.SB)return Promise.resolve(null);return fetch(SB.url+'/rest/v1/rpc/percentile',{method:'POST',headers:SBH(),body:JSON.stringify({p_date:pk,p_score:score})}).then(x=>x.ok?x.json():null).catch(()=>null)}
 function showOver(r){
   st.classList.remove('live');clearInterval(S.iv);
   $('#oc').textContent=r.score;$('#oc').style.fontSize=String(r.score).length>3?'calc(15*var(--u))':'';
   const all=r.solved.every(Boolean);
   $('#ob').innerHTML=(all?'Time: '+fmt(r.time):r.why==='gave up'?'Gave Up':"Time's Up")+'<br>'+(r.hints?r.hints+(r.hints>1?' Hints':' Hint')+' Used':'No Hints Used');
   const s=stats();$('#os').textContent=`Best Time ${s.best==null?'--':fmt(s.best)} | Highest Score ${s.hi} | Average Score ${s.avg}`;
-  const p=percentile(r.score);$('#op').textContent=p==null?'':`You Did Better Than ${p}% of Players`;
+  $('#op').textContent='';percentile(r.score).then(p=>{if(p!=null)$('#op').textContent=`You Did Better Than ${p}% of Players`});
   const miss=P.answers.filter((a,i)=>!r.solved[i]).map(a=>a.name);$('#om').textContent=miss.length?'Missed: '+miss.join(', '):'';
   $('#water').style.height='15%';st.dataset.s='over';
   window.lastResult=r;
