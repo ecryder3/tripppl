@@ -144,11 +144,31 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #tw #tb{position:relative;left:0;top:0;width:100%}
 #tw #dots{position:relative;left:0;top:0;margin:calc(-.6*var(--u)) auto 0;z-index:-1}
 .fl{position:absolute;left:calc(75.3*var(--u));top:calc(33*var(--u));width:calc(5*var(--u));text-align:center;font:700 calc(5.6*var(--u))/1 var(--P);-webkit-text-stroke:calc(.35*var(--u)) #111;paint-order:stroke fill;z-index:2;pointer-events:none;will-change:transform}
+
+/* v-final-1 fixes */
+#th{width:auto;padding:0 calc(3.5*var(--u));white-space:nowrap;font-size:calc(4.8*var(--u))}
+#tb{padding-right:calc(1*var(--u))}#tb li{white-space:nowrap}
+#tw #dots{height:calc(10*var(--u));width:calc(31*var(--u));padding:0;align-items:center}
+#tw #dots i{width:calc(6.6*var(--u));height:calc(6.6*var(--u))}
+.sb{border-right:calc(1*var(--u)) solid var(--o);border-radius:calc(6*var(--u));padding:0;font-size:calc(4.2*var(--u));white-space:nowrap}
+#hb,#gu{left:calc(81.4*var(--u));width:calc(17.6*var(--u));padding:0}
+#al{top:calc(53*var(--u))}
+#in{top:calc(80*var(--u));font-size:max(16px,calc(4.3*var(--u)))}
+#hw{top:calc(88.8*var(--u))}
+#splash{left:calc(77.8*var(--u));top:0;width:0;height:0;transform:scale(1.7);z-index:2;display:none;pointer-events:none}
+#stage[data-s=game] #splash{display:block}
+#splash i{position:absolute;left:calc(-.9*var(--u));top:calc(-.9*var(--u));width:calc(1.8*var(--u));height:calc(1.8*var(--u));border-radius:50% 50% 50% 0;background:#9bd6ff;border:calc(.25*var(--u)) solid #e9f7ff;opacity:0;animation:spl .9s ease-out infinite;animation-delay:var(--d)}
+@keyframes spl{0%{opacity:1;transform:translate(0,0) rotate(-45deg) scale(.7)}45%{opacity:1;transform:translate(calc(var(--x)*var(--u)),calc(-5*var(--u))) rotate(-45deg)}100%{opacity:0;transform:translate(calc(var(--x)*1.5*var(--u)),calc(1*var(--u))) rotate(-45deg) scale(.8)}}
+#splash b{position:absolute;left:calc(-5*var(--u));top:calc(-.8*var(--u));width:calc(10*var(--u));height:calc(1.6*var(--u));border:calc(.3*var(--u)) solid rgba(255,255,255,.8);border-radius:50%;opacity:0;animation:rg .9s ease-out infinite}
+@keyframes rg{0%{opacity:.9;transform:scale(.3)}100%{opacity:0;transform:scale(1.3)}}
+@media(min-width:820px){#splash{margin-left:calc(17.5*var(--u))}}
+#sc{padding:calc(1.9*var(--u)) calc(.5*var(--u)) 0 0;line-height:1}
 </style></head><body>
 <div id="stage" class="intro" data-s="home">
   <div id="water" class="a"><svg viewBox="0 0 200 10" preserveAspectRatio="none"><path d="M0 10V5Q12.5 0 25 5T50 5T75 5T100 5T125 5T150 5T175 5T200 5V10Z"/></svg></div>
   <div id="pl">
   <div id="stream" class="a"></div>
+  <div id="splash" class="a"><b></b><i style="--x:-7;--d:0s"></i><i style="--x:-4.5;--d:.15s"></i><i style="--x:-2.5;--d:.3s"></i><i style="--x:2.5;--d:.45s"></i><i style="--x:4.5;--d:.6s"></i><i style="--x:7;--d:.75s"></i></div>
   <svg id="spig" class="a" viewBox="0 0 283 282" fill="#fff"><g class="hd"><rect x="118" y="12" width="150" height="24" rx="12"/><rect x="187" y="0" width="12" height="22" rx="6"/></g><rect x="175" y="34" width="36" height="72"/><rect x="148" y="103" width="90" height="35" rx="14"/><path d="M21 250V176Q21 136 62 136H283V202H86V250Z"/><rect x="0" y="250" width="105" height="30" rx="15"/><rect x="270" y="136" width="4000" height="66"/></svg>
   <div id="drop" class="a"></div><div id="rip" class="a"><svg viewBox="0 0 200 200"><g transform="rotate(20 100 100)"><circle cx="100" cy="100" r="18" stroke-width="3" pathLength="100" stroke-dasharray="70 30" style="--d:0.00s"/></g><g transform="rotate(0 100 100)"><circle cx="100" cy="100" r="24" stroke-width="1" pathLength="100" stroke-dasharray="25 75" style="--d:0.07s"/></g><g transform="rotate(200 100 100)"><circle cx="100" cy="100" r="30" stroke-width="2.6" pathLength="100" stroke-dasharray="55 8 25 12" style="--d:0.14s"/></g><g transform="rotate(100 100 100)"><circle cx="100" cy="100" r="43" stroke-width="3.2" pathLength="100" stroke-dasharray="92 8" style="--d:0.21s"/></g><g transform="rotate(90 100 100)"><circle cx="100" cy="100" r="50" stroke-width="1.2" pathLength="100" stroke-dasharray="30 70" style="--d:0.28s"/></g><g transform="rotate(300 100 100)"><circle cx="100" cy="100" r="56" stroke-width="2.4" pathLength="100" stroke-dasharray="40 10 35 15" style="--d:0.35s"/></g><g transform="rotate(60 100 100)"><circle cx="100" cy="100" r="68" stroke-width="3" pathLength="100" stroke-dasharray="96 4" style="--d:0.42s"/></g><g transform="rotate(210 100 100)"><circle cx="100" cy="100" r="74" stroke-width="1" pathLength="100" stroke-dasharray="35 65" style="--d:0.49s"/></g><g transform="rotate(150 100 100)"><circle cx="100" cy="100" r="80" stroke-width="2" pathLength="100" stroke-dasharray="30 12 40 18" style="--d:0.56s"/></g><g transform="rotate(330 100 100)"><circle cx="100" cy="100" r="87" stroke-width="1.2" pathLength="100" stroke-dasharray="20 80" style="--d:0.63s"/></g><g transform="rotate(250 100 100)"><circle cx="100" cy="100" r="92" stroke-width="3" pathLength="100" stroke-dasharray="60 10 22 8" style="--d:0.70s"/></g></svg></div>
 
@@ -235,8 +255,8 @@ function begin(){
   setTimeout(()=>{
     S={solved:[0,0,0],hinted:[0,0,0],hints:0,el:0,done:0};
     $('#cat b').textContent=P.cat;[...document.querySelectorAll('#cat span')].forEach((s,i)=>s.textContent=P.desc[i]);
-    $('#tb').innerHTML=P.truths.map(t=>`<li style="list-style:disc">${t}</li>`).join('');
-    $('#water').style.height='14%';streamTo(.14);st.dataset.s='game';snd(220,.3,'sawtooth');
+    $('#tb').innerHTML=P.truths.map(t=>`<li style="list-style:disc">${t.replace(/&/g,'and')}</li>`).join('');
+    $('#water').style.height='14%';st.dataset.s='game';fitTruths();streamTo();snd(220,.3,'sawtooth');
   },300);
   setTimeout(()=>{st.classList.add('live');$('#in').focus()},1000);
   setTimeout(()=>{S.t=performance.now();S.iv=setInterval(tick,100)},1100);
@@ -246,17 +266,19 @@ const score=el=>S.solved.reduce((s,v,i)=>s+(v?PTS[i]:0),0)-2*Math.floor(el/3)-30
 function tick(){
   S.el=Math.min(180,(performance.now()-S.t)/1000);
   $('#tm').textContent=fmt(Math.ceil(180-S.el));$('#sc').textContent=score(S.el);
-  $('#water').style.height=(14+86*S.el/180)+'%';streamTo((14+86*S.el/180)/100);
+  $('#water').style.height=(14+86*S.el/180)+'%';streamTo();
   const s=Math.floor(S.el);if(s>0&&s%30===0&&S.lastShine!==s){S.lastShine=s;shine()}
   if(S.el>=180)finish('time');
 }
-function streamTo(f){const sh=innerHeight,ph=$('#pl').clientHeight;$('#stream').style.bottom=Math.max(0,sh*f-(sh-ph)/2)+'px'}
+function streamTo(){const w=$('#water').getBoundingClientRect(),p=$('#pl').getBoundingClientRect(),U=p.height/177.78;$('#stream').style.bottom=Math.max(0,p.bottom-w.top-1.5*U)+'px';$('#splash').style.top=(w.top-p.top+.5*U)+'px'}
+addEventListener('resize',streamTo);if(window.visualViewport)visualViewport.addEventListener('resize',streamTo);document.fonts&&document.fonts.ready.then(()=>{try{fitTruths()}catch(e){}});
+function fitTruths(){const tb=$('#tb');let f=3.85;tb.style.fontSize=`calc(${f}*var(--u))`;const L=[...tb.children];while(f>1.8&&L.some(l=>l.scrollWidth>l.clientWidth+1)){f-=.1;tb.style.fontSize=`calc(${f.toFixed(2)}*var(--u))`}}
 function shine(){const h=$('#hb');h.classList.remove('shine');void h.offsetWidth;if(!h.disabled)h.classList.add('shine')}
 function delta(t,c){const d=$('#dl');d.textContent=t;d.style.color=c;d.classList.remove('show');void d.offsetWidth;d.classList.add('show')}
 /* floating words down the stream */
 function floatWord(txt,c){
-  const r=$('#pl').getBoundingClientRect(),U=r.height/177.78,sh=innerHeight,wf=parseFloat($('#water').style.height)/100;
-  const dist=Math.max(10*U,sh*(1-wf)-(sh-r.height)/2-33*U-4*U),dur=dist/(30*U)*1000,gap=6.4/30*1000,j=()=>(Math.random()*2-1)*1.6*U,t=()=>Math.random()*50-25;
+  const r=$('#pl').getBoundingClientRect(),U=r.height/177.78;
+  const dist=Math.max(10*U,$('#water').getBoundingClientRect().top-r.top-37*U),dur=dist/(30*U)*1000,gap=6.4/30*1000,j=()=>(Math.random()*2-1)*1.6*U,t=()=>Math.random()*50-25;
   [...txt].forEach((ch,i)=>{if(ch===' ')return;
     const e=document.createElement('div');e.className='fl';e.textContent=ch;e.style.color=c;$('#game').appendChild(e);
     const f=(p,x,a)=>({offset:p,transform:`translate(${x}px,${dist*p}px) rotate(${a}deg)`});
