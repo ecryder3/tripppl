@@ -127,14 +127,14 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #go,#dn,#sc,#dl,#al s,#oc,#ob,#op,#mp h2{font-family:var(--B);font-weight:400;font-style:normal}
 #ttl,#tag,#htp,#os,#om,#mp,#mm{font-weight:400}
 #side,.snd{z-index:9}
-#stage::after{content:"";position:absolute;inset:0;z-index:50;pointer-events:none;--c:.394dvh;background:repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 var(--c),rgba(255,255,255,.05) var(--c) calc(2*var(--c))),repeating-linear-gradient(90deg,rgba(0,0,0,.14) 0 var(--c),rgba(255,255,255,.05) var(--c) calc(2*var(--c)))}
-#stage *{-webkit-font-smoothing:none;image-rendering:pixelated}
+#stage::after{content:"";position:absolute;inset:0;z-index:50;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.11) 0 1px,transparent 1px 3px)}
+#stage *{-webkit-font-smoothing:antialiased}
 @media (prefers-reduced-motion:reduce){#water svg,#drop,#rip circle{animation:none}}
 
 #spig{overflow:visible}
 @media(min-width:820px){
 #pl{--u:.7407cqw;width:min(100vw,75.94dvh);height:min(100dvh,131.7vw)}
-#go,#bh,#htp,#in,#hw,#oc,#ob,#cp,#mp,#spig,#stream,#drop,#rip,.fw{margin-left:calc(17.5*var(--u))}
+#go,#bh,#htp,#in,#hw,#oc,#ob,#cp,#mp,#spig,#stream,#drop,#rip,.fl{margin-left:calc(17.5*var(--u))}
 #sc,#dl,#hb,#gu{margin-left:calc(26*var(--u))}
 #tm{right:calc(17.5*var(--u))}
 #hb,#gu{width:calc(19*var(--u));border:calc(1*var(--u)) solid var(--o);border-radius:calc(6*var(--u));padding-left:0}
@@ -143,6 +143,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #tw{position:absolute;left:calc(6*var(--u));top:calc(15.3*var(--u));width:calc(64.2*var(--u));z-index:1}
 #tw #tb{position:relative;left:0;top:0;width:100%}
 #tw #dots{position:relative;left:0;top:0;margin:calc(-.6*var(--u)) auto 0;z-index:-1}
+.fl{position:absolute;left:calc(75.3*var(--u));top:calc(33*var(--u));width:calc(5*var(--u));text-align:center;font:700 calc(5.6*var(--u))/1 var(--P);-webkit-text-stroke:calc(.35*var(--u)) #111;paint-order:stroke fill;z-index:2;pointer-events:none;will-change:transform}
 </style></head><body>
 <div id="stage" class="intro" data-s="home">
   <div id="water" class="a"><svg viewBox="0 0 200 10" preserveAspectRatio="none"><path d="M0 10V5Q12.5 0 25 5T50 5T75 5T100 5T125 5T150 5T175 5T200 5V10Z"/></svg></div>
@@ -254,11 +255,13 @@ function shine(){const h=$('#hb');h.classList.remove('shine');void h.offsetWidth
 function delta(t,c){const d=$('#dl');d.textContent=t;d.style.color=c;d.classList.remove('show');void d.offsetWidth;d.classList.add('show')}
 /* floating words down the stream */
 function floatWord(txt,c){
-  const w=document.createElement('div');w.className='fw a';w.style.color=c;
-  w.innerHTML=[...txt].map(ch=>ch===' '?'<span class="sp"></span>':`<span style="color:${c};rotate:${(Math.random()*30-15).toFixed(0)}deg;translate:calc(${(Math.random()*2-1).toFixed(1)}*var(--u)) 0">${ch}</span>`).join('');
-  $('#game').appendChild(w);
-  const r=$('#pl').getBoundingClientRect(),U=r.height/177.78,sh=innerHeight,wf=parseFloat($('#water').style.height)/100,top=34*U,h=w.offsetHeight,dist=Math.max(0,sh*(1-wf)-(sh-r.height)/2-top-h);
-  w.animate([{transform:'translateY(0)',opacity:0},{opacity:1,offset:.08},{transform:`translateY(${dist}px)`,opacity:1}],{duration:3600,easing:'ease-in'}).onfinish=()=>w.remove();
+  const r=$('#pl').getBoundingClientRect(),U=r.height/177.78,sh=innerHeight,wf=parseFloat($('#water').style.height)/100;
+  const dist=Math.max(10*U,sh*(1-wf)-(sh-r.height)/2-33*U-4*U),dur=dist/(30*U)*1000,gap=6.4/30*1000,j=()=>(Math.random()*2-1)*1.6*U,t=()=>Math.random()*50-25;
+  [...txt].forEach((ch,i)=>{if(ch===' ')return;
+    const e=document.createElement('div');e.className='fl';e.textContent=ch;e.style.color=c;$('#game').appendChild(e);
+    const f=(p,x,a)=>({offset:p,transform:`translate(${x}px,${dist*p}px) rotate(${a}deg)`});
+    e.animate([{...f(0,0,0),opacity:0},{...f(.06,j(),t()),opacity:1},f(.3,j(),t()),f(.6,j(),t()),{...f(.92,j(),t()),opacity:1},{...f(1,0,0),transform:`translate(0,${dist}px) scale(.6)`,opacity:0}],{duration:dur,delay:(txt.length-1-i)*gap,easing:'linear',fill:'both'}).onfinish=()=>e.remove();
+  });
 }
 /* guessing */
 function guess(){
