@@ -45,6 +45,7 @@ table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:6px 8px;t
   <div class="ans"><input id="a1" placeholder="PRETTY TRICKY answer"><input id="x1" placeholder="alternates (optional)"></div>
   <div class="ans"><input id="a2" placeholder="WICKED HARD answer"><input id="x2" placeholder="alternates (optional)"></div>
   <label>Hints (three words each)</label><div class="cols3" style="grid-template-columns:repeat(3,1fr)"><input id="h0" placeholder="Easy hint"><input id="h1" placeholder="Tricky hint"><input id="h2" placeholder="Hard hint"></div>
+  <label>Floating item on the water (optional)</label><select id="f_fl"><option value="">None</option><option value="duck">Rubber duck</option><option value="sailboat">Sailboat</option><option value="santa">Santa in his sleigh</option></select>
   <div id="fmsg" class="err"></div>
   <p style="display:flex;gap:10px"><button class="pri" id="save">Save puzzle</button><button id="clr">Clear form</button><button class="del hide" id="del" style="margin-left:auto">Delete</button></p>
  </div></div></section>
@@ -78,11 +79,11 @@ async function loadSched(){const r=await api('/rest/v1/puzzles?select=*&order=pu
  rows={};(await r.json()).forEach(p=>rows[p.puzzle_date]=p);renderList()}
 function renderList(){const t=etToday();let h='',miss=0;
  for(let i=-2;i<60;i++){const d=addDays(t,i),p=rows[d];if(!p&&i>=0&&i<14)miss++;
-  h+=`<div class="row ${p?'':'miss'} ${sel===d?'sel':''}" data-d="${d}"><span class="d">${nice(d)}</span><span class="t">${p?esc(p.category+' · '+p.truths[0]):(d<t?'(no puzzle)':'NOT SCHEDULED')}</span>${d===t?'<span class="tag live">today</span>':d<t?'<span class="tag">past</span>':''}${pnum(d)>0?`<span class="tag">#${pnum(d)}</span>`:''}</div>`}
+  h+=`<div class="row ${p?'':'miss'} ${sel===d?'sel':''}" data-d="${d}"><span class="d">${nice(d)}</span><span class="t">${p?esc(p.category+' · '+p.truths[0]):(d<t?'(no puzzle)':'NOT SCHEDULED')}</span>${p&&p.floater?`<span class="tag">${p.floater}</span>`:''}${d===t?'<span class="tag live">today</span>':d<t?'<span class="tag">past</span>':''}${pnum(d)>0?`<span class="tag">#${pnum(d)}</span>`:''}</div>`}
  $('#list').innerHTML=h;document.querySelectorAll('.row[data-d]').forEach(e=>e.onclick=()=>edit(e.dataset.d));
  $('#gaps').innerHTML=miss?`<div class="warn"><b>${miss} of the next 14 days have no puzzle scheduled.</b> Players will see the most recent puzzle again on those days.</div>`:'<div class="warn" style="border-color:var(--gn)">The next 14 days are all scheduled.</div>'}
 const L=['d0','d1','d2','t0','t1','t2','a0','a1','a2','x0','x1','x2','h0','h1','h2'];
-function fill(p,d){$('#f_date').value=d;$('#f_cat').value=p?p.category:'NAMES';
+function fill(p,d){$('#f_date').value=d;$('#f_cat').value=p?p.category:'NAMES';$('#f_fl').value=p&&p.floater?p.floater:'';
  const D=p?p.descriptor:DESC[$('#f_cat').value];[0,1,2].forEach(i=>{$('#d'+i).value=D[i]||'';$('#t'+i).value=p?p.truths[i]||'':'';$('#a'+i).value=p?p.answers[i].name:'';$('#x'+i).value=p?(p.answers[i].alt||[]).join(', '):'';$('#h'+i).value=p?p.hints[i]||'':''})}
 function edit(d){sel=d;const p=rows[d];fill(p,d);$('#eh').textContent=(p?'Edit':'New')+' puzzle'+(pnum(d)>0?' #'+pnum(d):'')+' · '+nice(d);$('#del').classList.toggle('hide',!p);$('#fmsg').textContent='';renderList()}
 $('#clr').onclick=()=>{fill(null,$('#f_date').value||etToday());$('#fmsg').textContent=''};
@@ -93,7 +94,7 @@ $('#save').onclick=async()=>{const m=$('#fmsg');m.className='err';m.textContent=
  if(!d)return m.textContent='Pick a date.';
  for(const i of [0,1,2]){if(!g('t'+i))return m.textContent='Fill in all three truths.';if(!g('a'+i))return m.textContent='Fill in all three answers.';if(!g('h'+i))return m.textContent='Fill in all three hints.'}
  const names=[0,1,2].map(i=>g('a'+i).toLowerCase());if(new Set(names).size<3)return m.textContent='Two answers are the same.';
- const body={puzzle_date:d,category:g('f_cat'),descriptor:[0,1,2].map(i=>g('d'+i)).filter(Boolean),truths:[0,1,2].map(i=>g('t'+i)),answers:[0,1,2].map(i=>({name:g('a'+i),alt:g('x'+i).split(',').map(s=>s.trim()).filter(Boolean)})),hints:[0,1,2].map(i=>g('h'+i)),updated_at:new Date().toISOString()};
+ const body={puzzle_date:d,category:g('f_cat'),descriptor:[0,1,2].map(i=>g('d'+i)).filter(Boolean),truths:[0,1,2].map(i=>g('t'+i)),answers:[0,1,2].map(i=>({name:g('a'+i),alt:g('x'+i).split(',').map(s=>s.trim()).filter(Boolean)})),hints:[0,1,2].map(i=>g('h'+i)),updated_at:new Date().toISOString()};const fl=g('f_fl');if(fl||(rows[d]&&'floater' in rows[d]))body.floater=fl||null;
  const dup=Object.values(rows).filter(p=>p.puzzle_date!==d).flatMap(p=>p.answers.map(a=>[a.name.toLowerCase(),p.puzzle_date])).filter(([n])=>names.includes(n))[0];
  if(dup&&!confirm('"'+dup[0]+'" was already an answer on '+nice(dup[1])+'. Save anyway?'))return;
  if(d<=etToday()&&!confirm('This day is today or already past, so players may see the change right away. Save?'))return;

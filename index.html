@@ -181,11 +181,14 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #bub::after{content:"";position:absolute;left:50%;bottom:calc(-1.6*var(--u));width:calc(2*var(--u));height:calc(2*var(--u));background:#fff;border:calc(.8*var(--u)) solid var(--bc,var(--o));border-top:0;border-left:0;transform:translateX(-50%) rotate(45deg)}
 #bub.on{display:block}#stage:not([data-s=game]) #bub{display:none}
 @media(min-width:820px){#dots,#tb,#hb,#glr{margin-left:calc(17.5*var(--u))}}
+#flt{left:0;top:0;z-index:2;display:none;image-rendering:pixelated;pointer-events:none;width:calc(var(--fw,14)*var(--u));height:auto;will-change:transform}
+#flt.on{display:block}#stage[data-s=home] #flt{display:none!important}
 </style></head><body>
 <div id="stage" class="intro" data-s="home">
   <div id="water" class="a"><svg viewBox="0 0 200 10" preserveAspectRatio="none"><path d="M0 10V5Q12.5 0 25 5T50 5T75 5T100 5T125 5T150 5T175 5T200 5V10Z"/></svg></div>
   <div id="pl">
   <div id="stream" class="a"></div>
+  <img id="flt" class="a" alt="" src="">
   <div id="splash" class="a"><b></b><i style="--x:-7;--d:0s"></i><i style="--x:-4.5;--d:.15s"></i><i style="--x:-2.5;--d:.3s"></i><i style="--x:2.5;--d:.45s"></i><i style="--x:4.5;--d:.6s"></i><i style="--x:7;--d:.75s"></i></div>
   <svg id="spig" class="a" viewBox="0 0 283 282" fill="#fff"><g class="hd"><rect x="118" y="12" width="150" height="24" rx="12"/><rect x="187" y="0" width="12" height="22" rx="6"/></g><rect x="175" y="34" width="36" height="72"/><rect x="148" y="103" width="90" height="35" rx="14"/><path d="M21 250V176Q21 136 62 136H283V202H86V250Z"/><rect x="0" y="250" width="105" height="30" rx="15"/><rect x="270" y="136" width="4000" height="66"/></svg>
   <div id="drop" class="a"></div><div id="rip" class="a"><svg viewBox="0 0 200 200"><g transform="rotate(20 100 100)"><circle cx="100" cy="100" r="18" stroke-width="3" pathLength="100" stroke-dasharray="70 30" style="--d:0.00s"/></g><g transform="rotate(0 100 100)"><circle cx="100" cy="100" r="24" stroke-width="1" pathLength="100" stroke-dasharray="25 75" style="--d:0.07s"/></g><g transform="rotate(200 100 100)"><circle cx="100" cy="100" r="30" stroke-width="2.6" pathLength="100" stroke-dasharray="55 8 25 12" style="--d:0.14s"/></g><g transform="rotate(100 100 100)"><circle cx="100" cy="100" r="43" stroke-width="3.2" pathLength="100" stroke-dasharray="92 8" style="--d:0.21s"/></g><g transform="rotate(90 100 100)"><circle cx="100" cy="100" r="50" stroke-width="1.2" pathLength="100" stroke-dasharray="30 70" style="--d:0.28s"/></g><g transform="rotate(300 100 100)"><circle cx="100" cy="100" r="56" stroke-width="2.4" pathLength="100" stroke-dasharray="40 10 35 15" style="--d:0.35s"/></g><g transform="rotate(60 100 100)"><circle cx="100" cy="100" r="68" stroke-width="3" pathLength="100" stroke-dasharray="96 4" style="--d:0.42s"/></g><g transform="rotate(210 100 100)"><circle cx="100" cy="100" r="74" stroke-width="1" pathLength="100" stroke-dasharray="35 65" style="--d:0.49s"/></g><g transform="rotate(150 100 100)"><circle cx="100" cy="100" r="80" stroke-width="2" pathLength="100" stroke-dasharray="30 12 40 18" style="--d:0.56s"/></g><g transform="rotate(330 100 100)"><circle cx="100" cy="100" r="87" stroke-width="1.2" pathLength="100" stroke-dasharray="20 80" style="--d:0.63s"/></g><g transform="rotate(250 100 100)"><circle cx="100" cy="100" r="92" stroke-width="3" pathLength="100" stroke-dasharray="60 10 22 8" style="--d:0.70s"/></g></svg></div>
@@ -273,7 +276,7 @@ const SBH=()=>({apikey:SB.key,'Content-Type':'application/json'});
 const pid=(()=>{let i=localStorage.getItem('tp_pid');if(!i){i=(crypto.randomUUID&&crypto.randomUUID())||'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const n=Math.random()*16|0;return(c=='x'?n:n&3|8).toString(16)});try{localStorage.setItem('tp_pid',i)}catch(e){}}return i})();
 const dev=innerWidth<820?'mobile':'desktop';
 function track(tbl,row){if(!window.SB)return;try{fetch(SB.url+'/rest/v1/'+tbl,{method:'POST',headers:{...SBH(),Prefer:'return=minimal'},body:JSON.stringify(row),keepalive:true}).catch(()=>{})}catch(e){}}
-const remoteReady=(!window.SB)?Promise.resolve():fetch(SB.url+'/rest/v1/puzzles?select=*&puzzle_date=lte.'+t0+'&order=puzzle_date.desc&limit=1',{headers:SBH()}).then(x=>x.ok?x.json():[]).then(rows=>{const x=rows[0];if(!x)return;pk=x.puzzle_date;P={cat:x.category,desc:x.descriptor,truths:x.truths,answers:x.answers.map(a=>({name:a.name,alt:a.alt||[]})),hints:x.hints};num=Math.max(1,Math.round((Date.parse(pk)-Date.parse(LAUNCH_DATE))/864e5)+1);homeLine()}).catch(()=>{});
+const remoteReady=(!window.SB)?Promise.resolve():fetch(SB.url+'/rest/v1/puzzles?select=*&puzzle_date=lte.'+t0+'&order=puzzle_date.desc&limit=1',{headers:SBH()}).then(x=>x.ok?x.json():[]).then(rows=>{const x=rows[0];if(!x)return;pk=x.puzzle_date;P={cat:x.category,desc:x.descriptor,truths:x.truths,answers:x.answers.map(a=>({name:a.name,alt:a.alt||[]})),hints:x.hints,floater:x.floater||''};num=Math.max(1,Math.round((Date.parse(pk)-Date.parse(LAUNCH_DATE))/864e5)+1);homeLine()}).catch(()=>{});
 if(window.SB&&!sessionStorage.getItem('tp_v')){try{sessionStorage.setItem('tp_v','1')}catch(e){}let h='';try{h=new URL(document.referrer).hostname}catch(e){}if(h===location.hostname)h='';track('visits',{player_id:pid,ref:h,device:dev})}
 /* menus */
 $('#htp').onclick=()=>$('#modal').classList.add('on');$('#mx').onclick=()=>$('#modal').classList.remove('on');
@@ -288,7 +291,7 @@ function begin(){
   $('#bh').parentNode.classList.add('turn');$('#spig').classList.add('turn');play('spigot');
   setTimeout(()=>{
     S={solved:[0,0,0],hinted:[0,0,0],hints:0,el:0,done:0,running:1,open:-1};[...$('#dots').children].forEach(d=>d.style.background='');renderHints();startRun();track('starts',{puzzle_date:pk,player_id:pid});
-    $('#cat b').textContent=P.cat;[...document.querySelectorAll('#cat span')].forEach((s,i)=>s.textContent=P.desc[i]);
+    setFloater();$('#cat b').textContent=P.cat;[...document.querySelectorAll('#cat span')].forEach((s,i)=>s.textContent=P.desc[i]);
     $('#tb').innerHTML=P.truths.map(t=>`<li style="list-style:disc">${t.replace(/&/g,'and')}</li>`).join('');
     $('#water').style.height='14%';st.dataset.s='game';fitTruths();streamTo();
   },300);
@@ -306,6 +309,10 @@ function tick(){
   if(S.el>=180)finish('time');
 }
 (()=>{const hit=()=>setTimeout(()=>{if(st.dataset.s!=='game')play('drop',.9)},1260);const d=document.querySelector('#drop');d.addEventListener('animationstart',hit);d.addEventListener('animationiteration',hit)})();
+const FL={duck:{w:11},sailboat:{w:15},santa:{w:30}};
+function setFloater(){const f=$('#flt'),k=P.floater;if(k&&FL[k]){f.src='floaters/'+k+'.png';f.style.setProperty('--fw',FL[k].w);f.classList.add('on')}else f.classList.remove('on')}
+(function loop(t){requestAnimationFrame(loop);const f=$('#flt');if(!f.classList.contains('on')||st.dataset.s==='home')return;const w=$('#water').getBoundingClientRect(),p=$('#pl').getBoundingClientRect(),U=p.height/177.78,s=t/1000,fw=f.offsetWidth,fh=f.offsetHeight;
+  const x=(.12+.56*(.5+.5*Math.sin(s*.2)))*(p.width-fw),y=w.top-p.top-fh*.82+Math.sin(s*2.2)*.5*U;f.style.transform=`translate(${x}px,${y}px) rotate(${Math.sin(s*1.6)*3}deg)`})(0);
 function streamTo(){const w=$('#water').getBoundingClientRect(),p=$('#pl').getBoundingClientRect(),U=p.height/177.78;$('#stream').style.bottom=Math.max(0,p.bottom-w.top-1.5*U)+'px';$('#splash').style.top=(w.top-p.top+.5*U)+'px'}
 addEventListener('resize',streamTo);if(window.visualViewport)visualViewport.addEventListener('resize',streamTo);document.fonts&&document.fonts.ready.then(()=>{try{fitTruths()}catch(e){}});
 function fitTruths(){const tb=$('#tb');let f=3.85;tb.style.fontSize=`calc(${f}*var(--u))`;const L=[...tb.children];while(f>1.8&&L.some(l=>l.scrollWidth>l.clientWidth+1)){f-=.1;tb.style.fontSize=`calc(${f.toFixed(2)}*var(--u))`}}
@@ -363,6 +370,7 @@ function stats(){const v=Object.values(D.res);const wins=v.filter(r=>r.solved.ev
 // Real "better than X% of players" needs the database (Supabase). Until it's connected this returns null and the line stays hidden.
 function percentile(score){if(!window.SB)return Promise.resolve(null);return fetch(SB.url+'/rest/v1/rpc/percentile',{method:'POST',headers:SBH(),body:JSON.stringify({p_date:pk,p_score:score})}).then(x=>x.ok?x.json():null).catch(()=>null)}
 function showOver(r){
+  setFloater();
   st.classList.remove('live');clearInterval(S.iv);
   $('#oc').textContent=r.score;$('#oc').style.fontSize=String(r.score).length>3?'calc(15*var(--u))':'';
   const all=r.solved.every(Boolean);
