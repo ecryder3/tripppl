@@ -45,7 +45,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #rip{left:calc(65*var(--u));top:calc(40.5*var(--u));width:calc(26*var(--u));height:calc(26*var(--u));z-index:4;transition:opacity .3s}
 #stage:not([data-s=home]) #rip{opacity:0}
 #rip svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 calc(.8*var(--u)) #12c9d6)}
-#rip circle{fill:none;stroke:#4fe6ea;stroke-linecap:round;transform-box:fill-box;transform-origin:center;opacity:0;animation:rp 3.6s ease-out infinite calc(1.66s + var(--d))}
+#rip circle,#glr circle{fill:none;stroke:#4fe6ea;stroke-linecap:round;transform-box:fill-box;transform-origin:center;opacity:0;animation:rp 3.6s ease-out infinite calc(1.66s + var(--d))}
 @keyframes rp{0%{opacity:0;transform:scale(.05)}8%{opacity:1}35%{opacity:1;transform:scale(1)}72%{opacity:1;transform:scale(1.04)}95%,100%{opacity:0;transform:scale(1.08)}}
 /* side icons */
 #side,#hamb,.snd{z-index:9}
@@ -163,6 +163,24 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 @keyframes rg{0%{opacity:.9;transform:scale(.3)}100%{opacity:0;transform:scale(1.3)}}
 @media(min-width:820px){#splash{margin-left:calc(17.5*var(--u))}}
 #sc{padding:calc(1.9*var(--u)) calc(.5*var(--u)) 0 0;line-height:1}
+
+/* v-clean game layout */
+#glogo{left:0;width:100%;top:calc(5.2*var(--u));text-align:center;font-weight:400;font-size:calc(11.5*var(--u));line-height:1;color:var(--o);text-shadow:calc(.25*var(--u)) calc(.25*var(--u)) 0 #8a5a22,calc(.5*var(--u)) calc(.5*var(--u)) 0 #6b4519,calc(.75*var(--u)) calc(.75*var(--u)) 0 #4d3212;pointer-events:none}
+#glr{left:calc(53.6*var(--u));top:calc(3.6*var(--u));width:calc(10*var(--u));height:calc(10*var(--u));pointer-events:none}
+#glr svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 calc(.4*var(--u)) #12c9d6)}
+#tb{left:calc(5.6*var(--u));top:calc(50.5*var(--u));width:calc(63.8*var(--u));height:calc(23.6*var(--u));min-height:0;z-index:2}
+#dots{left:calc(6.9*var(--u));top:calc(42.1*var(--u));width:calc(29.7*var(--u));height:calc(10.5*var(--u));padding:calc(.4*var(--u)) 0 0;align-items:flex-start;gap:calc(2.2*var(--u));border-radius:calc(5.2*var(--u));z-index:1}
+#dots i{width:calc(6.7*var(--u));height:calc(6.7*var(--u));cursor:pointer}
+#hb{left:calc(50.5*var(--u));top:calc(42.1*var(--u));width:calc(17.6*var(--u));height:calc(10.5*var(--u));padding:0 0 calc(2.1*var(--u));z-index:1}
+#gu{top:calc(82.4*var(--u))}
+#in{left:calc(6*var(--u));top:calc(73.1*var(--u));width:calc(61.9*var(--u));z-index:3}
+#hw{left:calc(68*var(--u));top:calc(54.8*var(--u));width:calc(31*var(--u));height:calc(16.5*var(--u));display:flex;align-items:center;justify-content:center;text-align:center;padding:0 calc(2.2*var(--u));border-radius:calc(6*var(--u));z-index:1;pointer-events:none;transform:translateX(-102%);transition:transform .5s cubic-bezier(.22,.9,.28,1),opacity .4s}
+#hw.open{transform:none}
+#hl{font:400 calc(4.4*var(--u))/1.3 var(--B);text-shadow:calc(.2*var(--u)) calc(.2*var(--u)) 0 rgba(0,0,0,.35)}
+#bub{position:absolute;z-index:5;display:none;left:0;top:0;transform:translate(-50%,-100%);background:#fff;border:calc(.8*var(--u)) solid var(--bc,var(--o));border-radius:calc(2.6*var(--u));padding:calc(1.2*var(--u)) calc(2.2*var(--u));font:400 calc(3.8*var(--u))/1.15 var(--P);text-transform:uppercase;color:#111;text-align:center;width:max-content;max-width:calc(62*var(--u));pointer-events:none}
+#bub::after{content:"";position:absolute;left:50%;bottom:calc(-1.6*var(--u));width:calc(2*var(--u));height:calc(2*var(--u));background:#fff;border:calc(.8*var(--u)) solid var(--bc,var(--o));border-top:0;border-left:0;transform:translateX(-50%) rotate(45deg)}
+#bub.on{display:block}#stage:not([data-s=game]) #bub{display:none}
+@media(min-width:820px){#dots,#tb,#hb,#glr{margin-left:calc(17.5*var(--u))}}
 </style></head><body>
 <div id="stage" class="intro" data-s="home">
   <div id="water" class="a"><svg viewBox="0 0 200 10" preserveAspectRatio="none"><path d="M0 10V5Q12.5 0 25 5T50 5T75 5T100 5T125 5T150 5T175 5T200 5V10Z"/></svg></div>
@@ -191,15 +209,16 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
   <section id="game" class="scr">
     <div id="cat"><b></b><span></span><span></span><span></span></div>
-    <div id="th" class="bx ui a">THE TRUTHS</div>
-    <div id="tw"><ul id="tb" class="bx ui"></ul><div id="dots" class="bx ui"><i></i><i></i><i></i></div></div>
+    <div id="glogo" class="ui">tripppl.io</div><div id="glr" class="ui"></div>
+    <div id="hw" class="bx ui"><span id="hl"></span></div>
+    <div id="dots" class="bx ui"><i></i><i></i><i></i></div>
+    <button id="hb" class="sb ui">HINT</button>
+    <ul id="tb" class="bx ui"></ul>
+    <input id="in" class="bx ui" placeholder="TYPE ANSWER HERE..." autocomplete="off" autocapitalize="off" spellcheck="false">
     <div id="tm" class="ui">3:00</div>
     <div id="sc" class="ui">0</div><div id="dl"></div>
-    <button id="hb" class="sb ui">HINT</button>
     <button id="gu" class="sb ui">GIVE UP</button>
-    <ul id="al" class="ui"></ul>
-    <input id="in" class="bx ui" placeholder="TYPE ANSWER HERE..." autocomplete="off" autocapitalize="off" spellcheck="false">
-    <div id="hw" class="bx ui"><b>HINTS</b><span id="hl"></span></div>
+    <div id="bub"></div>
   </section>
 
   <section id="over" class="scr">
@@ -268,7 +287,7 @@ function begin(){
   if(D.res[pk]){return showOver(D.res[pk])}
   $('#bh').parentNode.classList.add('turn');$('#spig').classList.add('turn');play('spigot');
   setTimeout(()=>{
-    S={solved:[0,0,0],hinted:[0,0,0],hints:0,el:0,done:0,running:1};startRun();track('starts',{puzzle_date:pk,player_id:pid});
+    S={solved:[0,0,0],hinted:[0,0,0],hints:0,el:0,done:0,running:1,open:-1};[...$('#dots').children].forEach(d=>d.style.background='');renderHints();startRun();track('starts',{puzzle_date:pk,player_id:pid});
     $('#cat b').textContent=P.cat;[...document.querySelectorAll('#cat span')].forEach((s,i)=>s.textContent=P.desc[i]);
     $('#tb').innerHTML=P.truths.map(t=>`<li style="list-style:disc">${t.replace(/&/g,'and')}</li>`).join('');
     $('#water').style.height='14%';st.dataset.s='game';fitTruths();streamTo();
@@ -310,23 +329,24 @@ function guess(){
   if(i<0){inp.classList.remove('bad');void inp.offsetWidth;inp.classList.add('bad');play('splash');return}
   S.solved[i]=1;play('slosh');
   $('#dots').children[i].style.background=COL[i];
-  $('#al').style.display='block';renderAns();
+  if(S.open===i)S.open=-1;
   floatWord(NAMES[i],COL[i]);delta('+'+PTS[i],'#00c060');
   $('#sc').textContent=score(S.el);renderHints();
   if(S.solved.every(Boolean))finish('win');
 }
-function renderAns(){$('#al').innerHTML=P.answers.map((a,i)=>`<li><s>${i+1}.</s><span style="color:${COL[i]}">${S.solved[i]?a.name:''}</span></li>`).join('')}
 $('#in').addEventListener('keydown',e=>{if(e.key==='Enter')guess()});
 /* hints */
-function renderHints(){
-  const lines=P.hints.map((h,i)=>S.hinted[i]&&!S.solved[i]?`<div>${h}</div>`:'').join('');
-  $('#hw').style.display=lines?'block':'none';$('#hl').innerHTML=lines;
-  $('#hb').disabled=!P.answers.some((a,i)=>!S.solved[i]&&!S.hinted[i]);
-}
+function renderHints(){const o=S.open>=0;if(o){$('#hl').textContent=P.hints[S.open];$('#hl').style.color=COL[S.open]}$('#hw').classList.toggle('open',o);$('#hb').disabled=o||S.solved.every(Boolean)}
 $('#hb').onclick=()=>{
-  if(S.done)return;const i=P.answers.findIndex((a,k)=>!S.solved[k]&&!S.hinted[k]);if(i<0)return;
-  S.hinted[i]=1;S.hints++;renderHints();floatWord('USED HINT','#e01b1b');delta('-30','#f00');play('drum');$('#sc').textContent=score(S.el);
+  if(S.done||S.open>=0)return;const i=S.solved.findIndex(v=>!v);if(i<0)return;
+  S.open=i;S.hinted[i]=1;S.hints++;renderHints();floatWord('USED HINT','#e01b1b');delta('-30','#f00');play('drum');$('#sc').textContent=score(S.el);
 };
+/* tap a filled circle to see the answer you already found */
+let bubT;$('#dots').addEventListener('click',e=>{const c=e.target.closest('i');if(!c||!S.solved)return;const i=[...$('#dots').children].indexOf(c);if(!S.solved[i])return;
+  const b=$('#bub'),r=$('#pl').getBoundingClientRect(),cr=c.getBoundingClientRect(),U=r.height/177.78;b.textContent=P.answers[i].name;b.style.setProperty('--bc',COL[i]);b.classList.add('on');
+  const bw=b.offsetWidth,cx=cr.left+cr.width/2-r.left;b.style.left=Math.min(Math.max(cx,bw/2+2*U),r.width-bw/2-2*U)+'px';b.style.top=(cr.top-r.top-1.8*U)+'px';clearTimeout(bubT);bubT=setTimeout(()=>b.classList.remove('on'),2600)});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#dots'))$('#bub').classList.remove('on')});
+$('#glr').innerHTML=$('#rip').innerHTML;
 $('#gu').onclick=()=>finish('gave up');
 /* finish */
 function finish(why){
