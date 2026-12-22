@@ -212,6 +212,15 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #in{padding-right:calc(9*var(--u))}
 #sub{left:calc(59.2*var(--u));top:calc(74.4*var(--u));width:calc(6.7*var(--u));height:calc(6.7*var(--u));border-radius:50%;background:var(--b);border:calc(.55*var(--u)) solid var(--o);padding:0;display:grid;place-items:center;font-size:0}
 #sub svg{width:calc(4.6*var(--u));height:calc(4.6*var(--u));fill:none;stroke:#fff;stroke-width:12;stroke-linecap:round;stroke-linejoin:round}
+/* share button (shown only where the phone/browser can share) */
+#sh{display:none;left:calc(37.25*var(--u));top:calc(86.4*var(--u));width:calc(25.5*var(--u));height:calc(7.4*var(--u));border-radius:calc(5*var(--u));font:400 calc(3.4*var(--u)) var(--P);white-space:nowrap;align-items:center;padding-left:calc(3.2*var(--u));gap:calc(2*var(--u));color:#000;z-index:2}
+#over.has-share #sh{display:flex}
+#sh i{margin-left:auto;margin-right:calc(-.3*var(--u));flex:none;width:calc(6.2*var(--u));height:calc(6.2*var(--u));border-radius:50%;border:calc(.9*var(--u)) solid var(--o);background:#fff;display:grid;place-items:center;font-style:normal}
+#sh i svg{width:calc(3.4*var(--u));height:calc(3.4*var(--u));fill:none;stroke:#c97a00;stroke-width:9;stroke-linejoin:round;stroke-linecap:round}
+#over.has-share #os{top:calc(96.5*var(--u))}#over.has-share #op{top:calc(102.5*var(--u))}#over.has-share #om{top:calc(110*var(--u))}
+@media(min-width:820px){#sh{margin-left:calc(17.5*var(--u))}}
+/* HINT text fills its button */
+#hb{font-size:calc(5.6*var(--u));letter-spacing:calc(.15*var(--u))}
 </style></head><body>
 <div id="stage" class="intro" data-s="home">
   <div id="water" class="a"><svg viewBox="0 0 200 10" preserveAspectRatio="none"><path d="M0 10V5Q12.5 0 25 5T50 5T75 5T100 5T125 5T150 5T175 5T200 5V10Z"/></svg></div>
@@ -258,6 +267,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     <div id="oh">YOUR<br>SCORE</div><div id="oc">0</div>
     <div id="ob" class="bx"></div>
     <button id="cp" class="bx">COPY RESULTS<i><svg viewBox="0 0 100 100"><rect x="34" y="34" width="58" height="58" rx="10"/><path d="M66 20V16Q66 8 58 8H16Q8 8 8 16V58Q8 66 16 66H20"/></svg></i></button>
+    <button id="sh" class="bx">SHARE<i><svg viewBox="0 0 100 100"><path d="M34 42H24V88H76V42H66M50 14V62M32 32L50 14L68 32"/></svg></i></button>
     <div id="os"></div><div id="op"></div><div id="om"></div>
   </section>
 
@@ -421,10 +431,14 @@ function showOver(r){
   $('#water').style.height='15%';st.dataset.s='over';
   window.lastResult=r;
 }
+function resultText(){const r=window.lastResult,E=['\u{1F338}','\u2618\uFE0F','\u{1F31F}'],sq=r.solved.map((v,k)=>v?E[k]:'\u274C').join('');
+  return `Tripppl\nDaily Spigot #${r.num||num}\n${r.score} ${sq}\n\u23F1\uFE0F ${fmt(r.time)} | ${r.hints?r.hints+(r.hints>1?' Hints':' Hint'):'No Hints'}`}
+/* Share: opens the phone's own share sheet (Messages, AirDrop, Mail...) where the browser supports it */
+if(navigator.share){$('#over').classList.add('has-share')}
+$('#sh').onclick=()=>{play('drum');navigator.share({title:'Tripppl',text:resultText(),url:location.origin+'/'}).catch(()=>{})};
 $('#cp').onclick=()=>{
   play('drum');
-  const r=window.lastResult,E=['\u{1F338}','\u2618\uFE0F','\u{1F31F}'],sq=r.solved.map((v,k)=>v?E[k]:'\u274C').join('');
-  const txt=`Tripppl\nDaily Spigot #${r.num||num}\n${r.score} ${sq}\n\u23F1\uFE0F ${fmt(r.time)} | ${r.hints?r.hints+(r.hints>1?' Hints':' Hint'):'No Hints'}`;
+  const txt=resultText();
   const done=()=>{const b=$('#cp');const o=b.firstChild;o.textContent='COPIED!';setTimeout(()=>o.textContent='COPY RESULTS',1500)};
   (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(done,()=>{const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();done()});
 };
