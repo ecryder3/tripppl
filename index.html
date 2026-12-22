@@ -14,7 +14,7 @@
 <style>
 @font-face{font-family:'Air Light';src:url(Fonts/AirAmericana-Light.ttf),url(fonts/AirAmericana-Light.ttf)}
 @font-face{font-family:'Air Bold';src:url(Fonts/AirAmericana-BoldItalic.ttf),url(fonts/AirAmericana-BoldItalic.ttf)}
-@font-face{font-family:'Blue Screen';unicode-range:U+0020,U+0041-005A,U+0061-007A;src:url(Fonts/BlueScreen.ttf),url(Fonts/Blue_Screen_Personal_Use.ttf),url(fonts/BlueScreen.ttf),url(fonts/Blue_Screen_Personal_Use.ttf)}
+@font-face{font-family:'Blue Screen';src:url(Fonts/Blue_Screen.ttf),url(fonts/Blue_Screen.ttf)}
 :root{--L:'Air Light',sans-serif;--B:'Air Bold','Air Light',sans-serif;--P:'Blue Screen','Air Light',monospace}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;background:#000;overflow:hidden}
@@ -199,6 +199,19 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #ob{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:calc(2.1*var(--u)) calc(1.1*var(--u)) 0 0}
 #ob,#cp{left:calc(30*var(--u));width:calc(40*var(--u))}
 #cp{font-size:calc(3.8*var(--u));font-weight:400;padding-left:calc(3.4*var(--u))}
+#hb{color:var(--b);text-shadow:calc(.25*var(--u)) calc(.25*var(--u)) 0 color-mix(in srgb,var(--b) 50%,#000)}
+/* submit button inside the answer box */
+#in{padding-right:calc(19*var(--u))}
+#sub{left:calc(51*var(--u));top:calc(74.1*var(--u));width:calc(16.4*var(--u));height:calc(7.1*var(--u));z-index:4;border-radius:calc(3.6*var(--u));background:var(--o);color:#1a1000;font:400 calc(3.4*var(--u))/1 var(--P);display:grid;place-items:center;padding:calc(.3*var(--u)) 0 0}
+#sub:active{filter:brightness(.9)}#sub.bad{animation:shk .45s}
+@media(min-width:820px){#sub{margin-left:calc(17.5*var(--u))}}
+/* truths: each line sized to fill the box width */
+#tb{display:flex;flex-direction:column;justify-content:center;padding:calc(1.2*var(--u)) calc(2*var(--u)) calc(1.2*var(--u)) calc(1.2*var(--u))}
+#tb li{margin-left:calc(5.4*var(--u));line-height:1.3;margin-bottom:calc(.5*var(--u))}#tb li:last-child{margin-bottom:0}
+/* round blue submit arrow, as designed */
+#in{padding-right:calc(9*var(--u))}
+#sub{left:calc(59.2*var(--u));top:calc(74.4*var(--u));width:calc(6.7*var(--u));height:calc(6.7*var(--u));border-radius:50%;background:var(--b);border:calc(.55*var(--u)) solid var(--o);padding:0;display:grid;place-items:center;font-size:0}
+#sub svg{width:calc(4.6*var(--u));height:calc(4.6*var(--u));fill:none;stroke:#fff;stroke-width:12;stroke-linecap:round;stroke-linejoin:round}
 </style></head><body>
 <div id="stage" class="intro" data-s="home">
   <div id="water" class="a"><svg viewBox="0 0 200 10" preserveAspectRatio="none"><path d="M0 10V5Q12.5 0 25 5T50 5T75 5T100 5T125 5T150 5T175 5T200 5V10Z"/></svg></div>
@@ -233,6 +246,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     <div id="dots" class="bx ui"><i></i><i></i><i></i></div>
     <button id="hb" class="sb ui">HINT</button>
     <ul id="tb" class="bx ui"></ul>
+    <button id="sub" class="ui" type="button" aria-label="Submit answer"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 84V20M22 46L50 18L78 46"/></svg></button>
     <input id="in" class="bx ui" placeholder="TYPE ANSWER HERE..." autocomplete="off" autocapitalize="off" spellcheck="false">
     <div id="tm" class="ui">3:00</div>
     <div id="sc" class="ui">0</div><div id="dl"></div>
@@ -308,7 +322,7 @@ function begin(){
   setTimeout(()=>{
     S={solved:[0,0,0],hinted:[0,0,0],hints:0,el:0,done:0,running:1,open:-1};[...$('#dots').children].forEach(d=>{d.style.background='';d.textContent='';d.classList.remove('pop')});renderHints();startRun();track('starts',{puzzle_date:pk,player_id:pid});
     setFloater();$('#cat b').textContent=P.cat;[...document.querySelectorAll('#cat span')].forEach((s,i)=>s.textContent=P.desc[i]);
-    $('#tb').innerHTML=P.truths.map(t=>`<li style="list-style:disc">${t.replace(/&/g,'and')}</li>`).join('');
+    $('#tb').innerHTML=P.truths.map(t=>`<li style="list-style:disc">${t}</li>`).join('');
     $('#water').style.height='14%';st.dataset.s='game';fitTruths();streamTo();
   },300);
   setTimeout(()=>{st.classList.add('live');$('#in').focus()},1000);
@@ -331,7 +345,15 @@ function setFloater(){const f=$('#flt'),k=P.floater;if(k&&FL[k]){f.src='floaters
   const x=(.12+.56*(.5+.5*Math.sin(s*.2)))*(p.width-fw),y=w.top-p.top-fh*.82+Math.sin(s*2.2)*.5*U;f.style.transform=`translate(${x}px,${y}px) rotate(${Math.sin(s*1.6)*3}deg)`})(0);
 function streamTo(){const w=$('#water').getBoundingClientRect(),p=$('#pl').getBoundingClientRect(),U=p.height/177.78;$('#stream').style.bottom=Math.max(0,p.bottom-w.top-1.5*U)+'px';$('#splash').style.top=(w.top-p.top+.5*U)+'px'}
 addEventListener('resize',streamTo);if(window.visualViewport)visualViewport.addEventListener('resize',streamTo);document.fonts&&document.fonts.ready.then(()=>{try{fitTruths()}catch(e){}});
-function fitTruths(){const tb=$('#tb');let f=3.85;tb.style.fontSize=`calc(${f}*var(--u))`;const L=[...tb.children];while(f>1.8&&L.some(l=>l.scrollWidth>l.clientWidth+1)){f-=.1;tb.style.fontSize=`calc(${f.toFixed(2)}*var(--u))`}}
+function fitTruths(){
+  const tb=$('#tb'),U=$('#pl').getBoundingClientRect().height/177.78;
+  [...tb.children].forEach(li=>{
+    if(!li.firstChild||li.firstChild.nodeName!=='SPAN'){li.innerHTML='<span>'+li.textContent.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</span>'}
+    const sp=li.firstChild;li.style.fontSize='20px';
+    const target=li.clientWidth*.985,w=sp.getBoundingClientRect().width||1;
+    let f=20*target/w/U;f=Math.max(2.2,Math.min(4.7,f));li.style.fontSize=`calc(${f.toFixed(3)}*var(--u))`;
+  });
+}
 function shine(){const h=$('#hb');h.classList.remove('shine');void h.offsetWidth;if(!h.disabled)h.classList.add('shine')}
 function delta(t,c){const d=$('#dl');d.textContent=t;d.style.color=c;d.classList.remove('show');void d.offsetWidth;d.classList.add('show')}
 /* floating words down the stream */
@@ -349,7 +371,7 @@ function guess(){
   if(S.done)return;const inp=$('#in'),v=inp.value;inp.value='';
   if(!v.trim())return;
   const i=P.answers.findIndex((a,k)=>!S.solved[k]&&matches(v,a));
-  if(i<0){inp.classList.remove('bad');void inp.offsetWidth;inp.classList.add('bad');play('splash');return}
+  if(i<0){inp.classList.remove('bad');$('#sub').classList.remove('bad');void inp.offsetWidth;inp.classList.add('bad');$('#sub').classList.add('bad');play('splash');return}
   S.solved[i]=1;play('slosh');
   {const d=$('#dots').children[i];d.style.background=COL[i];d.textContent=i+1;d.classList.remove('pop');void d.offsetWidth;d.classList.add('pop')}
   if(S.open===i)S.open=-1;
@@ -358,6 +380,8 @@ function guess(){
   if(S.solved.every(Boolean))finish('win');
 }
 $('#in').addEventListener('keydown',e=>{if(e.key==='Enter')guess()});
+$('#sub').addEventListener('pointerdown',e=>e.preventDefault());
+$('#sub').addEventListener('click',()=>{guess();$('#in').focus()});
 /* hints */
 function renderHints(){const o=S.open>=0;if(o){$('#hl').textContent=P.hints[S.open];$('#hl').style.color=COL[S.open]}$('#hw').classList.toggle('open',o);$('#hb').disabled=o||S.solved.every(Boolean)}
 $('#hb').onclick=()=>{
